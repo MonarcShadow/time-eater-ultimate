@@ -65,6 +65,7 @@ print(f"TEU_INICIO {'original' if INICIO is INICIO_ORIGINAL else f'sección {n_i
 base.informe_tiempo()
 base.comprobar_solapes()
 base.comprobar_margen_2d()
+base.comprobar_ramales()
 faltan = [a for a in base.archivos_enemigos() if a not in cfg.get("enemigos", [])]
 if faltan:
     print(f"TEU_AVISO faltan en nivel.json 'enemigos': {', '.join(faltan)}")

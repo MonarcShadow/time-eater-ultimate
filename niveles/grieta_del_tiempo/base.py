@@ -49,7 +49,14 @@ AJUSTES_POR_DEFECTO = {
     "LOOP_CAMARA_VOL_ALTO": 14.0,
     "LOOP_CAMARA_PRIORIDAD": 1.0,
     "LOOP_CAMARA_EASE": 0.6,
-    "LOOP_CAMARA_LATERAL": 1.0,    # 1: cámara al costado del loop (0.8.1); 0: frontal escalada (0.7.17)
+    "LOOP_CAMARA_MODO": 2.0,       # 2: en el centro del loop (0.8.2); 1: al costado (0.8.1); 0: frontal (0.7.17)
+    "AGUA_SHADER_ORIGINAL": 1.0,
+    "PARED_AUTORUN_VELOCIDAD": 45.0,  # m/s forzados en la subida por la pared de la sección 5 (0.8.3)
+    "SECRETO_SPRINGFAKE": 1.0,     # 1: los resortes secretos son SpringFake (disimulados); 0: Spring normal
+    "SECRETO_RESORTE": 32.0,       # velocidad del resorte secreto de la sección 7 (al riel de las azoteas)
+    "CALLE_BAJADA": 18.0,          # m de la calle de la sección 9 bajo los tejados (ruta al caer, 0.8.3)
+    "CALLE_RESORTE": 30.0,         # velocidad de los dos resortes para volver de la calle a los tejados   # 1: el agua usa el material original de Seaside Hill (0.8.2); 0: textura plana
+    "LOOP_CAMARA_CENTRO_FUERA": -1.0,  # m por fuera del borde derecho de la pista en el modo 2 (<0: medio ancho)
     "LOOP_AUTORUN_VELOCIDAD": 60.0,  # m/s forzados por el AutorunStartCollision del loop (0.8.1)
     "RIEL_SECRETO_ANGULO": 20.0,   # grados a la izquierda del frente donde empieza el riel secreto (0.7.10: 45)
     "RIEL_SECRETO_ALTO": 14.0,     # m sobre la explanada del inicio del riel secreto (0.7.10: 9,5)
@@ -105,6 +112,7 @@ COLORES = {
     "pla":     ((0.60, 0.90, 0.10), (0.35, 0.35, 0.40)),   # Planet Wisp: lima / fábrica
     "costura": ((0.55, 0.05, 0.85), (0.95, 0.40, 1.00)),   # tejido del Time Eater
     "blanco":  ((0.97, 0.97, 0.97), (0.85, 0.85, 0.88)),   # White Space / color comido
+    "agua":    ((0.10, 0.45, 0.85), (0.15, 0.55, 0.90)),   # agua (0.8.2: material propio, shader original en el juego)
 }
 # 0.8.0: texturas originales del juego (texturas.json; las extrae scripts/extraer_texturas.ps1 a TEU_TEXTURAS). Cada
 # material con textura tiene tres variantes: suelo (caras horizontales), "_pared" (caras verticales) y "_grieta" (suelo
@@ -112,7 +120,10 @@ COLORES = {
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturas.json"), encoding="utf-8") as _f:
     TEXTURAS = json.load(_f)["materiales"]
 GRIETA_PORCENTAJE = 18
-ORDEN_MATS = list(COLORES) + [f"{m}_{v}" for m in TEXTURAS for v in ("pared", "grieta")]
+# 0.8.2: "variantes": false (el agua) = una sola textura en todas las caras, sin pared ni grietas
+ORDEN_MATS = list(COLORES) + [f"{m}_{v}" for m in TEXTURAS if TEXTURAS[m].get("variantes", True)
+                              for v in ("pared", "grieta")]
+FONDO_ALFA = (0.16, 0.16, 0.18)     # 0.8.2: color sobre el que se mezclan las texturas con transparencia (ventanas)
 MATS = {}
 ZONAS = ("ghz", "cpz", "ssz", "sph", "cte", "ssh", "csc", "euc", "pla")
 
@@ -180,6 +191,9 @@ def crear_materiales(salida):
             if os.path.exists(ruta):
                 src = bpy.data.images.load(ruta)
                 pix = np.array(src.pixels[:], dtype=np.float32).reshape(src.size[1], src.size[0], 4)
+                # 0.8.2: el material es opaco; sin mezclar, bajo los píxeles transparentes salía basura (ventanas de sph)
+                alfa = pix[..., 3:4]
+                pix[..., :3] = pix[..., :3] * alfa + np.array(FONDO_ALFA, dtype=np.float32) * (1 - alfa)
                 pix[..., 3] = 1.0
                 bpy.data.images.remove(src)
                 usadas += 1
@@ -212,24 +226,29 @@ class Malla:
     def __init__(self):
         self.v, self.f, self.mat, self.uv = [], [], [], []
 
-    def cara(self, pts, mat, uvs=None, hacia=None):
-        """Cara de 3 o 4 vértices. 'hacia' = punto hacia el que debe mirar la normal (invierte el orden si hace falta)."""
+    def cara(self, pts, mat, uvs=None, hacia=None, variante=None):
+        """Cara de 3 o 4 vértices. 'hacia' = punto hacia el que debe mirar la normal (invierte el orden si hace falta).
+        variante (0.8.2): None = según la normal; "suelo" = textura de suelo (con grietas); "liso" = suelo sin grietas;
+        "pared" = textura de pared."""
         pts = list(pts)
+        uvs = list(uvs) if uvs else None
         if hacia is not None:
             ax, ay, az = (pts[1][k] - pts[0][k] for k in range(3))
             bx, by, bz = (pts[2][k] - pts[0][k] for k in range(3))
             n = (ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
             if sum(n[k] * (hacia[k] - pts[0][k]) for k in range(3)) < 0:
                 pts.reverse()
+                if uvs:                                   # 0.8.2: las UV dadas acompañan a sus vértices
+                    uvs.reverse()
         i = len(self.v)
         self.v += pts
         self.f.append(tuple(range(i, i + len(pts))))
-        mat, uvs = self._material_y_uv(pts, mat, uvs)
+        mat, uvs = self._material_y_uv(pts, mat, uvs, variante)
         self.mat.append(ORDEN_MATS.index(mat))
         self.uv.append(uvs)
 
     @staticmethod
-    def _material_y_uv(pts, mat, uvs):
+    def _material_y_uv(pts, mat, uvs, variante=None):
         """0.8.0: con textura original, las caras verticales usan la variante "_pared" y algunas de suelo la "_grieta"
         (elegidas por la posición: siempre las mismas). UV: las dadas (en unidades de 4 m) se escalan a los metros por
         repetición de la textura; sin UV, proyección plana en el plano de la cara (horizontal a lo largo y vertical
@@ -243,18 +262,22 @@ class Malla:
         nx, ny, nz = nx / ln, ny / ln, nz / ln
         cfg = TEXTURAS.get(mat)
         metros = cfg["metros"] if cfg else 4.0
-        if cfg:
-            if abs(nz) < 0.55:
+        if cfg and cfg.get("variantes", True):
+            if variante == "pared" or (variante is None and abs(nz) < 0.55):
                 mat = mat + "_pared"
-            else:
+            elif variante != "liso":
                 c = [sum(p[k] for p in pts) / len(pts) for k in range(3)]
                 h = ((int(math.floor(c[0] / 4)) * 73856093) ^ (int(math.floor(c[1] / 4)) * 19349663)
                      ^ (int(math.floor(c[2])) * 83492791))
                 if h % 100 < GRIETA_PORCENTAJE:
                     mat = mat + "_grieta"
         if uvs:
+            # 0.8.2: desplazadas cerca de 0 con un entero (la repetición no cambia; los UV de media precisión perdían
+            # detalle lejos de 0 en las carreteras largas)
             f = 4.0 / metros
-            return mat, [(u * f, v * f) for u, v in uvs]
+            uv = [(u * f, v * f) for u, v in uvs]
+            u0, v0 = math.floor(min(u for u, _ in uv)), math.floor(min(v for _, v in uv))
+            return mat, [(u - u0, v - v0) for u, v in uv]
         if abs(nz) < 0.9:                                   # e1 horizontal dentro del plano, e2 hacia arriba
             e1 = (-ny, nx, 0.0)
         else:
@@ -293,12 +316,13 @@ class Malla:
             eje = tuple((p0[m] + p1[m]) / 2 for m in range(3))
             fuera = tuple(2 * medio[m] - eje[m] for m in range(3))
             u0, u1 = vueltas * j / n, vueltas * (j + 1) / n
-            self.cara([a[j], a[k], b[k], b[j]], mat, [(u0, 0), (u1, 0), (u1, largo / 4), (u0, largo / 4)], hacia=fuera)
+            self.cara([a[j], a[k], b[k], b[j]], mat, [(u0, 0), (u1, 0), (u1, largo / 4), (u0, largo / 4)], hacia=fuera,
+                      variante="pared")
         if tapas:
             for anillo_, centro, otro in ((a, p0, p1), (b, p1, p0)):
                 fuera = tuple(2 * centro[m] - otro[m] for m in range(3))
                 for j in range(n):
-                    self.cara([tuple(centro), anillo_[j], anillo_[(j + 1) % n]], mat, [(0.5, 0.5), (0, 0), (1, 0)], hacia=fuera)
+                    self.cara([tuple(centro), anillo_[j], anillo_[(j + 1) % n]], mat, hacia=fuera, variante="liso")
 
     def disco(self, centro, radio, normal, mat, n=20, grosor=0.6):
         """Disco (prisma corto) con el eje en la dirección 'normal'."""
@@ -405,7 +429,15 @@ PM_ID = [0]
 INICIOS_SECCION = []    # (punto Blender del checkpoint, rumbo) de cada sección, en orden
 
 
+RAMAL = [None]          # 0.8.3: nombre del ramal (ruta alternativa) que se está construyendo, o None
+EJE_RAMAL = []          # (x, y, z, s_ramal, nombre) muestras del eje de los ramales
+
+
 def registrar_eje(d):
+    if RAMAL[0]:                                    # los ramales no cuentan en el recorrido principal (0.8.3)
+        s_r = EJE_RAMAL[-1][3] + abs(d) if EJE_RAMAL and EJE_RAMAL[-1][4] == RAMAL[0] else abs(d)
+        EJE_RAMAL.append((K.x, K.y, K.z, s_r, RAMAL[0]))
+        return
     S_TOTAL[0] += abs(d)
     EJE.append((K.x, K.y, K.z, S_TOTAL[0], len(SECCIONES) - 1))
 
@@ -416,7 +448,7 @@ def ritmo(tipo):
 
 
 def sumar_tiempo(segundos, metros=0.0):
-    if SECCIONES:
+    if SECCIONES and not RAMAL[0]:
         SECCIONES[-1][1] += segundos
         SECCIONES[-1][2] += metros
 
@@ -532,6 +564,86 @@ class en:
         K.x, K.y, K.z, K.th, K.pend = self.guardado
 
 
+class ramal:
+    """with ramal("s4_alta", adelante, lado, arriba, giro_grados): ruta alternativa (0.8.3). Pone el cursor en ese
+    punto (respecto al cursor actual; dentro de 'with en(tramo, s)' se puede partir de cualquier punto de un tramo) y
+    al salir lo devuelve a donde estaba. Lo que se construye dentro no suma tiempo ni metros a la sección, no cambia el
+    ancho de referencia de los 2D y su eje va a EJE_RAMAL: comprobar_solapes no lo compara con la ruta principal (los
+    ramales pasan por encima o por debajo a propósito); comprobar_ramales avisa si se mete DENTRO de ella."""
+
+    def __init__(self, nombre, adelante=0.0, lado=0.0, arriba=0.0, giro_grados=0.0):
+        self.nombre, self.d = nombre, (adelante, lado, arriba, giro_grados)
+
+    def __enter__(self):
+        self.guardado = (K.x, K.y, K.z, K.th, K.pend, ULTIMO_ANCHO[0], RITMO[0], RAMAL[0])
+        x, y, z = K.frame(*self.d[:3])
+        K.x, K.y, K.z, K.th, K.pend = x, y, z, K.th + math.radians(self.d[3]), 0.0
+        RAMAL[0] = self.nombre
+        EJE_RAMAL.append((x, y, z, 0.0, self.nombre))
+        return K
+
+    def __exit__(self, *exc):
+        K.x, K.y, K.z, K.th, K.pend, ULTIMO_ANCHO[0], RITMO[0], RAMAL[0] = self.guardado
+
+
+def comprobar_ramales(dist_h=9.0, dist_v=3.0, margen=35.0):
+    """Avisa si un ramal se mete dentro de la ruta principal (a menos de dist_h en horizontal y dist_v en vertical),
+    fuera de sus primeros y últimos 'margen' metros (donde sale de ella y vuelve a ella)."""
+    largos = {}
+    for _, _, _, s_r, n in EJE_RAMAL:
+        largos[n] = max(largos.get(n, 0.0), s_r)
+    avisos = set()
+    minimo = {}                       # distancia horizontal mínima al eje principal a menos de dist_v de altura
+    for x, y, z, s_r, n in EJE_RAMAL:
+        if s_r < margen or s_r > largos[n] - margen:
+            continue
+        for q in EJE:
+            d = math.hypot(x - q[0], y - q[1])
+            if abs(z - q[2]) < dist_v and d < minimo.get(n, (1e9, 0))[0]:
+                minimo[n] = (d, s_r)
+            if d < dist_h and abs(z - q[2]) < dist_v:
+                avisos.add((n, SECCIONES[q[4]][0] if q[4] >= 0 else "?"))
+    for n, sec in sorted(avisos):
+        print(f"TEU_AVISO ramal '{n}' se mete en la ruta principal ({sec})")
+    print(f"TEU_RAMALES {len(largos)} ramales: " + ", ".join(
+        f"{n} {l:.0f} m (a {minimo.get(n, (float('inf'), 0))[0]:.0f} m del eje en su metro "
+        f"{minimo.get(n, (0, 0))[1]:.0f})" for n, l in largos.items()))
+    return len(avisos)
+
+
+def plataforma_movil(adelante, lado=0.0, arriba=0.0, tipo="lanzadera", hasta=None, velocidad=4.0, espera=2.0,
+                     amplitud=2.5, ciclo=0.3):
+    """Plataforma móvil GeneralFloor (0.8.3; el escenario bpc ya trae dos, así que su modelo carga). Campos de los
+    originales:
+      tipo "lanzadera" (ssh200: MoveType 2, MoveTypeGeneral 2): va y vuelve entre su posición y 'hasta'
+        (adelante, lado, arriba respecto al cursor), a 'velocidad', esperando 'espera' s en cada extremo.
+      tipo "vaiven" (bpc/euc200: MoveType 1): sube y baja 'amplitud' m, 'ciclo' vueltas por segundo."""
+    pos = K.frame(adelante, lado, arriba)
+    pj = a_juego(pos)
+    if tipo == "lanzadera":
+        destino = a_juego(K.frame(*hasta))
+        mov = (f"<MoveType>2</MoveType><MoveTypeGeneral>2</MoveTypeGeneral><MoveVel>{velocidad:g}</MoveVel>"
+               f"<OnFloorTime>{espera:g}</OnFloorTime>")
+        lista = f"<PositionList>{xyz('Position0', destino)}</PositionList>"
+        amp, cic = 0.64, 0.5
+    else:
+        mov = "<MoveType>1</MoveType><MoveTypeGeneral>0</MoveTypeGeneral><MoveVel>5</MoveVel><OnFloorTime>1.5</OnFloorTime>"
+        lista = "<PositionList />"
+        amp, cic = amplitud, ciclo
+    campos = (f"<Amplitude>{amp:g}</Amplitude><AttachOffsetX>0</AttachOffsetX><AttachOffsetY>0</AttachOffsetY>"
+              "<AttachOffsetZ>0</AttachOffsetZ><AttachTarget /><BeginEdge>false</BeginEdge>"
+              f"<Cycle>{cic:g}</Cycle><FallPointIndex>-1</FallPointIndex><FallPointTime>-0.1</FallPointTime>"
+              "<FallTime>0</FallTime><FloorSize>1</FloorSize><FloorType>0</FloorType><ForceGrid>false</ForceGrid>"
+              "<Gravity>45</Gravity><GroundOffset>0</GroundOffset><InitOffset>0</InitOffset><IsBreakable>false</IsBreakable>"
+              "<IsCastShadow>true</IsCastShadow><IsEnableFall>false</IsEnableFall><IsMessageON>false</IsMessageON>"
+              "<IsRelativePosition>true</IsRelativePosition><IsReverse>false</IsReverse><IsWallJump>false</IsWallJump>"
+              f"{xyz('LightFieldOffset', pj)}<ModelInterval>3</ModelInterval><ModelNum>1</ModelNum>{mov}"
+              f"<Phase>0</Phase>{lista}<RailDir>0</RailDir><Range>100</Range><Ratio>0</Ratio><ResetTime>10</ResetTime>"
+              "<StartByNotify>false</StartByNotify><UsePointFloor>false</UsePointFloor><UseStartSE>false</UseStartSE>"
+              "<VisibleRail>false</VisibleRail><WaitShakeTime>-0.1</WaitShakeTime>")
+    return obj("GeneralFloor", campos, pos=pos, q=(1.0, 0.0, 0.0, 0.0))
+
+
 def carretera(largo, ancho=12.0, dz=0.0, giro_grados=0.0, muros=1.2, mat="gris", mat_muro=None, paso=4.0, grosor=2.0,
               muro_izq=None, muro_der=None, ancho_final=None, muro_solido=False):
     """Tramo de carretera desde el cursor: largo (m), desnivel total dz, giro total (curva suave). Devuelve un Tramo.
@@ -552,6 +664,7 @@ def carretera(largo, ancho=12.0, dz=0.0, giro_grados=0.0, muros=1.2, mat="gris",
             K.th += giro / n / 2
     sumar_tiempo(largo / VEL[RITMO[0]], largo)
     mm = mat_muro or mat
+    s_der = s_izq = 0.0                       # 0.8.2: largo recorrido por cada borde (en las curvas no es el mismo)
     for (x0, y0, z0, t0, s0), (x1, y1, z1, t1, s1) in zip(secciones, secciones[1:]):
         def borde(x, y, z, t, lado, h):
             return (x - lado * math.sin(t), y + lado * math.cos(t), z + h)
@@ -559,7 +672,9 @@ def carretera(largo, ancho=12.0, dz=0.0, giro_grados=0.0, muros=1.2, mat="gris",
         w1 = ancho + (a_fin - ancho) * s1 / largo
         a, b = borde(x0, y0, z0, t0, -w0 / 2, 0), borde(x1, y1, z1, t1, -w1 / 2, 0)
         c, d = borde(x1, y1, z1, t1, w1 / 2, 0), borde(x0, y0, z0, t0, w0 / 2, 0)
-        uvs = [(s0 / 4, -w0 / 8), (s1 / 4, -w1 / 8), (s1 / 4, w1 / 8), (s0 / 4, w0 / 8)]
+        sd1, si1 = s_der + math.dist(a, b), s_izq + math.dist(d, c)
+        uvs = [(s_der / 4, -w0 / 8), (sd1 / 4, -w1 / 8), (si1 / 4, w1 / 8), (s_izq / 4, w0 / 8)]
+        s_der, s_izq = sd1, si1
         SOLIDO.quad(a, b, c, d, mat, uvs)                                            # superficie
         ab, bb = borde(x0, y0, z0, t0, -w0 / 2, -grosor), borde(x1, y1, z1, t1, -w1 / 2, -grosor)
         cb, db = borde(x1, y1, z1, t1, w1 / 2, -grosor), borde(x0, y0, z0, t0, w0 / 2, -grosor)
@@ -654,7 +769,7 @@ def cuna(adelante, lado, largo, ancho, alto, mat):
     dentro = p(largo * 0.66, 0, alto * 0.33)
     for cara in ([a0, a2, b2, b0], [a1, b1, b2, a2], [a0, b0, b1, a1], [a0, a1, a2], [b0, b2, b1]):
         fuera = tuple(2 * sum(q[k] for q in cara) / len(cara) - dentro[k] for k in range(3))
-        SOLIDO.cara(cara, mat, hacia=fuera)
+        SOLIDO.cara(cara, mat, hacia=fuera, variante="suelo" if cara[0] is a0 and cara[1] is a2 else "pared")
 
 
 def agua(adelante, largo, ancho=20.0, variante="B", profundidad=12.0):
@@ -662,7 +777,9 @@ def agua(adelante, largo, ancho=20.0, variante="B", profundidad=12.0):
     de muerte debajo (sin boost, Sonic se hunde). Ver AGUA."""
     x, y, z = K.frame(adelante + largo / 2, 0, -0.2)
     AGUA[variante].caja((x, y, z - 0.5), (largo, ancho, 0.5), K.th, "ssh")
-    visual(adelante + largo / 2, 0, -0.22, (largo, ancho, 0.04), "ssh")
+    # 0.8.2: material propio "agua" (desde la 0.8.0 salía con la textura de roca del camino y no se distinguía) y la
+    # superficie 0,07 m bajo la pista
+    visual(adelante + largo / 2, 0, -0.09, (largo, ancho, 0.04), "agua")
     suelo_muerte(adelante, largo, ancho=ancho + 20, profundidad=profundidad)
 
 
@@ -986,6 +1103,118 @@ def curva_recta(nombre, desde, hasta, rieles=None, arriba=0.0):
     CURVAS.append((nombre, puntos))
 
 
+class Tramos:
+    """Varios tramos seguidos vistos como uno: en(s) coloca el cursor en el metro s del conjunto (0.8.3, al partir la
+    nave y el pasillo para abrir sus muros a la ruta de la pared)."""
+
+    def __init__(self, *tramos):
+        self.tramos = tramos
+        self.largo = sum(t.largo for t in tramos)
+
+    def en(self, s):
+        for t in self.tramos:
+            if s <= t.largo or t is self.tramos[-1]:
+                return en(t, s)
+            s -= t.largo
+
+
+def anillos_en(conj, desde, hasta, cada):
+    s = desde
+    while s <= hasta:
+        with conj.en(s):
+            obj("Ring", CAMPOS_RING, 0, 0, 0.8)
+        s += cada
+
+
+def carretera_hacia(destino, rumbo_final, ancho=10.0, paso=4.0, tangente_fin=None, **kw):
+    """Carretera desde el cursor hasta 'destino' (punto Blender) llegando con 'rumbo_final' (radianes), por una curva
+    de Bézier en planta y desnivel repartido (0.8.4, para que un ramal vuelva a la ruta principal). kw = el resto de
+    parámetros de carretera(). tangente_fin: metros de la tangente de llegada (por defecto 0,4 × la distancia; más
+    corta = llega más de costado). Devuelve un Tramos."""
+    p0, p3 = (K.x, K.y), (destino[0], destino[1])
+    cuerda = math.hypot(p3[0] - p0[0], p3[1] - p0[1])
+    c = 0.4 * cuerda
+    p1 = (p0[0] + c * math.cos(K.th), p0[1] + c * math.sin(K.th))
+    cf = c if tangente_fin is None else tangente_fin
+    p2 = (p3[0] - cf * math.cos(rumbo_final), p3[1] - cf * math.sin(rumbo_final))
+
+    def b(t):
+        m = 1 - t
+        return tuple(m ** 3 * p0[k] + 3 * m * m * t * p1[k] + 3 * m * t * t * p2[k] + t ** 3 * p3[k] for k in range(2))
+    densos = [b(k / 400) for k in range(401)]
+    largo = sum(math.dist(a, q) for a, q in zip(densos, densos[1:]))
+    n = max(2, int(math.ceil(largo / paso)))
+    # puntos a igual distancia por longitud de arco
+    objetivo, acum, pts = [largo * k / n for k in range(n + 1)], 0.0, [densos[0]]
+    i = 1
+    for a, q in zip(densos, densos[1:]):
+        d = math.dist(a, q)
+        while i <= n and acum + d >= objetivo[i] - 1e-9:
+            f = (objetivo[i] - acum) / d if d else 0.0
+            pts.append((a[0] + (q[0] - a[0]) * f, a[1] + (q[1] - a[1]) * f))
+            i += 1
+        acum += d
+    while len(pts) < n + 1:
+        pts.append(p3)
+    dz_total = destino[2] - K.z
+    tramos = []
+    for k in range(n):
+        a, q = pts[k], pts[k + 1]
+        rumbo = math.atan2(q[1] - a[1], q[0] - a[0]) if k < n - 1 else rumbo_final
+        giro = math.degrees((rumbo - K.th + math.pi) % (2 * math.pi) - math.pi)
+        # el giro de carretera() se reparte a mitad antes y mitad después del avance
+        tramos.append(carretera(math.dist(a, q), ancho=ancho, dz=dz_total / n, giro_grados=giro, paso=paso, **kw))
+    K.x, K.y, K.th = destino[0], destino[1], rumbo_final          # sin error acumulado
+    return Tramos(*tramos)
+
+
+def resorte_falso(adelante, lado=0.0, arriba=0.0, velocidad=30, mantener=6):
+    """SpringFake (0.8.4): resorte disimulado de los originales (sph200, pla200) y de Unleashed Project, que lo pone
+    casi siempre junto a la recompensa secreta. Campos de pla200. Con SECRETO_SPRINGFAKE = 0, un Spring normal."""
+    if AJUSTES["SECRETO_SPRINGFAKE"] < 0.5:
+        return resorte_vertical(adelante, lado, arriba, velocidad=velocidad, mantener=mantener)
+    return obj("SpringFake", "<AimDirection>0</AimDirection><DebugShotTimeLength>2</DebugShotTimeLength>"
+               f"<FirstSpeed>{velocidad:g}</FirstSpeed><GroundOffset>0</GroundOffset><IsBreak>false</IsBreak>"
+               "<IsCastShadow>false</IsCastShadow><IsChangeCameraWhenPathChange>false</IsChangeCameraWhenPathChange>"
+               "<IsHomingAttackEnable>false</IsHomingAttackEnable><IsPathChange>false</IsPathChange>"
+               "<IsSideSet>false</IsSideSet><IsStartVelocityConstant>true</IsStartVelocityConstant>"
+               "<IsWallWalk>false</IsWallWalk><IsYawUpdate>false</IsYawUpdate>"
+               f"<KeepVelocityDistance>{mantener:g}</KeepVelocityDistance><MotionType>0</MotionType>"
+               "<OutOfControl>1.05</OutOfControl><Range>100</Range><m_IsConstantFrame>false</m_IsConstantFrame>"
+               "<m_IsConstantPosition>true</m_IsConstantPosition><m_IsMonkeyHunting>false</m_IsMonkeyHunting>"
+               "<m_IsStopBoost>false</m_IsStopBoost><m_IsTo3D>false</m_IsTo3D>"
+               "<m_MonkeyTarget><x>0</x><y>0</y><z>0</z></m_MonkeyTarget>",
+               adelante, lado, arriba, q=(1.0, 0.0, 0.0, 0.0))
+
+
+def puntos_tramo(tramo, s0, s1, lado=0.0, alto=0.0, paso=4.0):
+    """Puntos absolutos (Blender) sobre un tramo, de s0 a s1, a 'lado' m del eje y 'alto' m sobre la carretera (número
+    o función de s). Para rieles y anillos de los ramales (0.8.3)."""
+    n = max(1, int(math.ceil(abs(s1 - s0) / paso)))
+    pts = []
+    for k in range(n + 1):
+        s_k = s0 + (s1 - s0) * k / n
+        x, y, z, th = tramo.estado(s_k)
+        h = alto(s_k) if callable(alto) else alto
+        pts.append((x - lado * math.sin(th), y + lado * math.cos(th), z + h))
+    return pts
+
+
+def registrar_ramal(nombre, puntos):
+    """Anota en EJE_RAMAL un ramal hecho con puntos absolutos (rieles), para el informe y comprobar_ramales."""
+    s_r = 0.0
+    for i, p in enumerate(puntos):
+        if i:
+            s_r += math.dist(p, puntos[i - 1])
+        EJE_RAMAL.append((p[0], p[1], p[2], s_r, nombre))
+
+
+def suave(t):
+    """Smoothstep entre 0 y 1."""
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
 def riel_grind(nombre, puntos):
     CURVAS.append((nombre, [puntos]))
     for a, b in zip(puntos, puntos[1:]):        # barra visible del riel (sin colisión)
@@ -1145,7 +1374,17 @@ def camara_loop(adelante, lado_entrada, lado_salida, arriba, radio=None, ancho=1
     # detrás de Sonic. Cámara escalada (más lejos y más alta, se ve el loop entero) y volumen que cubre todo el loop
     # (de −(r+10) a r+5: no toca el volumen de la cámara 2D, que empieza ~41 m después) y los dos carriles.
     s = max(1.0, radio / LOOP_RADIO_REF)
-    if a["LOOP_CAMARA_LATERAL"] >= 0.5:
+    modo = int(round(a["LOOP_CAMARA_MODO"]))
+    derecha = -1.0 if lado_salida >= lado_entrada else 1.0       # lado + = izquierda; la salida va a la izquierda
+    if modo == 2:
+        # 0.8.2 (petición del usuario): en el centro del loop (en profundidad y altura), desplazada a la derecha medio
+        # ancho de pista por fuera del borde del carril de entrada; la ObjCameraPan gira mirando a Sonic.
+        fuera = a["LOOP_CAMARA_CENTRO_FUERA"]
+        if fuera < 0:
+            fuera = ancho / 2
+        id_pan = camara_pan(adelante, lado_entrada + derecha * (ancho / 2 + fuera), arriba + radio,
+                            distancia=a["LOOP_CAMARA_DISTANCIA"], fovy=a["LOOP_CAMARA_FOVY"])
+    elif modo == 1:
         # 0.8.1: desde delante, en la bajada se veía el dorso de la pista y Sonic quedaba tapado. Al costado (lado de la
         # entrada), a la altura del centro y a la distancia en que el loop entero cabe en el campo de visión.
         d = (radio + 8.0) / math.tan(math.radians(a["LOOP_CAMARA_FOVY"]) / 2)
@@ -1192,11 +1431,15 @@ def loop(nombre, radio=10.0, ancho=10.0, desplazamiento=14.0, mat="gris"):
         fuera = p(am, 0, -radio)
         pista = [p(a0, -ancho / 2), p(a1, -ancho / 2), p(a1, ancho / 2), p(a0, ancho / 2)]
         dorso = [p(a0, -ancho / 2, -1), p(a1, -ancho / 2, -1), p(a1, ancho / 2, -1), p(a0, ancho / 2, -1)]
-        SOLIDO.cara(pista, mat, hacia=centro)                       # la pista (cara hacia el centro)
-        SOLIDO.cara(dorso, mat, hacia=fuera)                        # el dorso, 1 m más afuera
+        # 0.8.2: la pista con una sola textura de suelo y la u a lo largo (antes alternaba suelo/pared/grietas y giraba
+        # 90° arriba y abajo); el dorso y los laterales, de pared
+        u0, u1 = radio * a0 / 4, radio * a1 / 4
+        uv_pista = [(u0, -ancho / 8), (u1, -ancho / 8), (u1, ancho / 8), (u0, ancho / 8)]
+        SOLIDO.cara(pista, mat, uv_pista, hacia=centro, variante="liso")   # la pista (cara hacia el centro)
+        SOLIDO.cara(dorso, mat, hacia=fuera, variante="pared")      # el dorso, 1 m más afuera
         for v in (-ancho / 2, ancho / 2):                           # laterales
             lado_pt = p(am, v * 3, 0)
-            SOLIDO.cara([p(a0, v), p(a1, v), p(a1, v, -1), p(a0, v, -1)], mat, hacia=lado_pt)
+            SOLIDO.cara([p(a0, v), p(a1, v), p(a1, v, -1), p(a0, v, -1)], mat, hacia=lado_pt, variante="pared")
     rieles = []
     for v in (-(ancho / 2 - 1), ancho / 2 - 1):
         pts = [K.frame(-8, v, 0)] + [p(2 * math.pi * k / n, v) for k in range(n + 1)] + [K.frame(8, desplazamiento + v, 0)]

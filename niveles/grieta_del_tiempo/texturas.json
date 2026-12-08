@@ -17,6 +17,13 @@
     "ssh":  {"suelo": "ssh200/ssh_rock_ay2_road01_dif", "pared": "ssh200/ssh_rock_in1_floor01_dif", "metros": 6},
     "csc":  {"suelo": "csc200/csc_ground_tk1_road01br_dif", "pared": "csc200/csc_wall_fy1_debris03_dif", "metros": 8},
     "euc":  {"suelo": "euc200/euc_wall_yy_road02_dif", "pared": "euc200/euc_wall_yy_wall03_dif", "metros": 5},
-    "pla":  {"suelo": "pla200/pla_metal_ay1_mecha03_dif", "pared": "pla200/pla_metal_my1_mecha01_dif", "metros": 5}
+    "pla":  {"suelo": "pla200/pla_metal_ay1_mecha03_dif", "pared": "pla200/pla_metal_my1_mecha01_dif", "metros": 5},
+    "agua": {"suelo": "ssh200/ssh_water_in1_sea01_dif", "metros": 16, "variantes": false}
+  },
+  "_comentario_agua": "0.8.2: tras el Hedgehog Converter, construir_nivel.ps1 cambia el material teu_agua por el agua original de Seaside Hill (shader Water_Opacity_SoftEdge) con sus texturas, si AGUA_SHADER_ORIGINAL = 1 en ajustes.conf.",
+  "agua_original": {
+    "zona": "ssh200",
+    "material": "ssh_sea_in1_SeaWater_Water_Opacity_SoftEdge",
+    "texturas": ["ssh_water_in1_sea01_dif", "ssh_water_in1_sea01_nrm", "ssh_etc_in1_water01_env"]
   }
 }

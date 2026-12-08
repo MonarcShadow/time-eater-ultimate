@@ -23,6 +23,12 @@ def construir():
     for s in (10, 80, 150):
         with en(t, s):
             dash_panel(0)
+    # 0.8.3: plataformas que van y vienen de un lado a otro de la avenida, con anillos encima
+    for s, lado in ((45, 1), (115, -1), (185, 1)):
+        with en(t, s):
+            plataforma_movil(0, 8 * lado, 3.0, tipo="lanzadera", hasta=(0, -8 * lado, 3.0), velocidad=5, espera=1)
+            for h in (5.0, 6.5):
+                obj("Ring", CAMPOS_RING, 0, 0, h)
     anillos(20, 210, cada=7, tramo=t)
     ritmo("3d")
     t = carretera(90, ancho=26, mat="blanco", muros=0.4)

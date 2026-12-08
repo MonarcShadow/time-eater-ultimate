@@ -34,6 +34,12 @@ def construir():
         with en(t, s):
             enemigo(zona, 0, lado)
     anillos(10, 110, cada=6, tramo=t)
+    # 0.8.3: ascensores de Planet Wisp (vaivén vertical) con anillos arriba, junto a los bordes
+    for s, lado in ((20, -6), (70, 6)):
+        with en(t, s):
+            plataforma_movil(0, lado, 1.0, tipo="vaiven", amplitud=3.0, ciclo=0.25)
+            for h in (7.5, 9.0, 10.5):
+                obj("Ring", CAMPOS_RING, 0, lado, h)
     plataformas_3d(4, largo=16, hueco=6, ancho=10, mats=("pla", "ssz"), dz=(0, 1.0, -1.0), enemigos="pla")
     t = carretera(100, ancho=16, giro_grados=30, mat="ssz", muros=1.0, muro_der=3.0)   # curva a la izquierda
     cristales(t, 25)

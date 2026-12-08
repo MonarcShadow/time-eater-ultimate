@@ -2,8 +2,11 @@
 from base import *  # noqa: F401,F403
 
 
-def tejados(n, primero=0, enemigos=False):
-    """Tejados de 26 m separados por huecos de 7 m que se saltan sin ayuda."""
+def tejados(n, primero=0, enemigos=False, calle=None):
+    """Tejados de 26 m separados por huecos de 7 m que se saltan sin ayuda.
+    calle (0.8.3) = (i, j): bajo el hueco que sigue al tejado i no hay vacío sino una calle de Spagonia CALLE_BAJADA m
+    más abajo (ruta lenta para quien se cae), que sigue bajo los tejados y sube por el hueco que sigue al tejado j."""
+    inicio_calle = None
     for i in range(primero, primero + n):
         t = carretera(26, ancho=14, mat="euc" if i % 2 == 0 else "ssz", muros=0.5, mat_muro="cte")
         anillos(4, 20, cada=4, tramo=t)
@@ -29,15 +32,56 @@ def tejados(n, primero=0, enemigos=False):
         if i == 0:
             with en(t, 1):
                 costura(14)
-        suelo_muerte(0, 7, ancho=40, profundidad=18)
+        if calle and calle[0] <= i <= calle[1]:
+            if i == calle[0]:
+                inicio_calle = (K.x, K.y, K.z, K.th)
+            suelo_muerte(0, 7, ancho=40, profundidad=CALLE_BAJADA + 25)      # por debajo de la calle
+        else:
+            suelo_muerte(0, 7, ancho=40, profundidad=18)
         K.avanzar(7)
         sumar_tiempo(7 / VEL["3d"], 7)
+    if inicio_calle:
+        calle_spagonia(inicio_calle, (calle[1] - calle[0]) * 33.0)
+
+
+CALLE_BAJADA = AJUSTES["CALLE_BAJADA"]
+
+
+def calle_spagonia(inicio, hasta_subida):
+    """Ruta lenta bajo los tejados (0.8.3): calle de 12 m, CALLE_BAJADA m bajo el borde del hueco donde se cae, desde
+    10 m antes de ese hueco hasta pasado el hueco de subida ('hasta_subida' m después). Con dos enemigos de tierra y
+    anillos. Para volver: un resorte en la calle lleva a una repisa bajo el hueco de subida y otro resorte en la repisa
+    saca por el hueco; en el aire se avanza hasta el tejado siguiente."""
+    guardado = (K.x, K.y, K.z, K.th, K.pend)
+    K.x, K.y, K.z, K.th = inicio
+    try:
+        with ramal("s9_calle", -10.0, 0.0, -CALLE_BAJADA):
+            largo = 10.0 + hasta_subida + 7.0 + 8.0
+            t = carretera(largo, ancho=12, mat="euc", muros=2.5, mat_muro="cte")
+            anillos(14, hasta_subida - 4, cada=4, tramo=t)
+            for s, lado in ((10.0 + hasta_subida * 0.35, 3), (10.0 + hasta_subida * 0.7, -3)):
+                with en(t, s):
+                    enemigo("euc", 0, lado)
+            for s in range(20, int(largo) - 10, 30):                          # faroles y ropa tendida
+                with en(t, s):
+                    tubo((0, 5.4, 0), (0, 5.4, 4.5), 0.15, "cte", n=6)
+                    visual(0, 0, 8.0, (0.3, 11.0, 0.05), "cte")
+            x_sub = 10.0 + hasta_subida                                       # inicio del hueco de subida
+            with en(t, x_sub - 7.0):
+                resorte_vertical(0, 0, 0, velocidad=AJUSTES["CALLE_RESORTE"], mantener=4)
+            # repisa bajo el hueco (tope a media altura) con el segundo resorte
+            with en(t, x_sub):
+                plataforma(0.5, 0, CALLE_BAJADA / 2, 5.0, 8.0, alto=1.0, mat="cte")
+                resorte_vertical(3.0, 0, CALLE_BAJADA / 2, velocidad=AJUSTES["CALLE_RESORTE"], mantener=4)
+            suelo_muerte(-12, largo + 14, ancho=40, profundidad=25)
+    finally:
+        K.x, K.y, K.z, K.th, K.pend = guardado
 
 
 def construir():
     seccion("9 Persecución desincronizada")
     carretera(20, ancho=14, mat="euc")
-    tejados(5)
+    tejados(5, calle=(1, 3))                  # 0.8.3: bajo los huecos de los tejados 1 a 3, la calle (ruta lenta)
     decorado(-40, 25, -15, (30, 8, 6), "ssh")                                 # el mar a la altura de los tejados
     carretera(10, ancho=14, mat="euc", muros=0)
     riel("s9_riel", 90, 8, plataforma_final=60, mat="euc")                     # tejado largo y sin paneles para frenar

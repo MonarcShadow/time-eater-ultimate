@@ -20,6 +20,26 @@ def nubes_bonus(t, posiciones, lado=7.0):
                 obj("Ring", CAMPOS_RING, 0, lado, h)
 
 
+def ruta_alta(t_recta, t_curva, lado=-6.0, alto=12.0):
+    """Ruta alta por riel (0.8.3): por el carril derecho de la recta sale un riel bajo con un panel de grind que sube
+    a 'alto' m en 40 m, sigue por encima de la recta y de la curva a la derecha (con anillos) y baja a la carretera al
+    final de la curva. Más rápida que abajo (grind a 60) y sin enemigos. Las farolas llegan a 7,4 m: el riel pasa
+    por encima."""
+    def perfil_recta(s):
+        return 0.6 + (alto - 0.6) * suave((s - 8.0) / 40.0)
+
+    def perfil_curva(s):
+        return alto + (0.5 - alto) * suave((s - 115.0) / 35.0)
+    pts = puntos_tramo(t_recta, 8.0, t_recta.largo, lado, perfil_recta)
+    pts += puntos_tramo(t_curva, 0.0, 150.0, lado, perfil_curva)[1:]
+    riel_grind("s4_ruta_alta@GR", pts)
+    registrar_ramal("s4_ruta_alta", pts)
+    rumbo = math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
+    grind_dash(tuple(a + (b - a) * 0.4 for a, b in zip(pts[0], pts[1])), giro=rumbo - K.th)
+    for k, p in enumerate(pts[12:-10:2]):                 # anillos sobre el tramo alto
+        obj("Ring", CAMPOS_RING, pos=(p[0], p[1], p[2] + 1.0))
+
+
 def construir():
     seccion("4 Autopista entre nubes")
     costura(18)
@@ -36,6 +56,7 @@ def construir():
             enemigo("sph", 0, lado)
     anillos(10, 150, cada=8, tramo=t)
     t = carretera(120, ancho=18, mat="sph", muros=1.0)
+    t_recta = t
     farolas(t)
     for s in (10, 60):
         with en(t, s):
@@ -45,6 +66,7 @@ def construir():
         enemigo("sph", 0, -4)
     t = carretera(160, ancho=18, giro_grados=-30, mat="sph", muros=1.0, muro_izq=3.0)  # curva a la derecha, sin paneles
     farolas(t)
+    ruta_alta(t_recta, t)
     with en(t, 80):
         enemigo("ssz", 0, 3)
     anillos(10, 150, cada=8, tramo=t)

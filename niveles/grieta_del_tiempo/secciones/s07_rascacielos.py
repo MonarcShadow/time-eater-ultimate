@@ -2,6 +2,28 @@
 from base import *  # noqa: F401,F403
 
 
+def riel_azoteas(t_bajada, t_llano, lado=-4.0, alto=12.0):
+    """Ruta secreta 1 (0.8.4, como los SpringFake de Unleashed Project junto a la recompensa): un resorte disimulado
+    junto al muro derecho, al empezar la bajada, lanza a un riel de azoteas 'alto' m sobre la fachada. Baja con ella,
+    pasa por encima del llano y del escalón de 8 m (el resorte del llano) y deja a Sonic sobre la plataforma de
+    arriba: se salta el escalón y lleva una fila de anillos."""
+    with en(t_bajada, 18):
+        resorte_falso(0, lado - 1.0, 0, velocidad=AJUSTES["SECRETO_RESORTE"], mantener=6)
+    pts = puntos_tramo(t_bajada, 22.0, t_bajada.largo, lado, alto)
+    fin = puntos_tramo(t_llano, 0.0, t_llano.largo, lado, lambda s: alto - (alto - 9.0) * suave(s / t_llano.largo))
+    pts += fin[1:]
+    x, y, z, th = t_llano.estado(t_llano.largo)                         # 10 m sobre la plataforma del escalón
+    for d in (4.0, 8.0, 10.0):
+        pts.append((x + d * math.cos(th) - lado * math.sin(th), y + d * math.sin(th) + lado * math.cos(th),
+                    z + 9.0 - 0.2 * d))
+    riel_grind("s7_riel_azoteas@GR", pts)
+    registrar_ramal("s7_secreto_azoteas", pts)
+    for p in pts[2:-3:2]:
+        obj("Ring", CAMPOS_RING, pos=(p[0], p[1], p[2] + 1.0))
+    for p in pts[3:-3:12]:                                              # antenas de las azoteas (sin colisión)
+        SOLO_VISUAL.prisma((p[0], p[1] - 2.5, p[2] - 6), (p[0], p[1] - 2.5, p[2] + 3), 0.12, "sph", n=4)
+
+
 def construir():
     seccion("7 Rascacielos invertido")
     t = carretera(15, ancho=14, mat="sph")
@@ -26,8 +48,10 @@ def construir():
     with en(t, 110):
         decorado(0, 20, -60, (14, 6, 50), "ghz")                              # cascada de Green Hill al costado
         visual(0, 16.9, -58, (8, 0.3, 48), "ssh")
+    t_bajada = t
     ritmo("3d")
-    carretera(35, ancho=14, mat="ghz")
+    t_llano = carretera(35, ancho=14, mat="ghz")
+    riel_azoteas(t_bajada, t_llano)
     resorte_vertical(-3, 0, 0, velocidad=42, mantener=8)                      # escalón de 8 m (calibrado en el juego)
     plataforma(0, 0, 8, 30, 14, alto=8, mat="sph")
     K.avanzar(30)

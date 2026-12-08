@@ -37,7 +37,7 @@ New-Item -ItemType Directory -Force -Path $build | Out-Null
 
 # 1. Blender ---------------------------------------------------------------------------------
 Paso "1. Blender: escena y exportación"
-# texturas originales que pida el nivel (texturas.json, 0.8.0): se extraen del juego a build	exturas_originales
+# texturas originales que pida el nivel (texturas.json, 0.8.0): se extraen del juego a build\texturas_originales
 & (Join-Path $PSScriptRoot "extraer_texturas.ps1") -Nivel $Nivel
 $env:TEU_TEXTURAS = Join-Path $raiz "build\texturas_originales\tex"
 $bcfg = Join-Path $herr "blender-config"
@@ -107,6 +107,31 @@ if ($cfg.cielo) {
     }
     foreach ($f in $copiar) { Copy-Item -LiteralPath $f $extTerreno -Force }
     Write-Host "   cielo $($modelos -join ', '): $($copiar.Count) archivos"
+}
+# Agua (0.8.2): el Hedgehog Converter solo genera Common_d. Si texturas.json tiene "agua_original" y ajustes.conf
+# AGUA_SHADER_ORIGINAL = 1, el material teu_agua se cambia por el del mar original (shader Water_Opacity_SoftEdge)
+# y se añaden sus texturas (difusa, normal y reflejo), sacadas por extraer_texturas.ps1.
+$texJson = Join-Path $dirNivel "texturas.json"
+$ajustes = Join-Path $dirNivel "ajustes.conf"
+$aguaOn = $true
+if (Test-Path -LiteralPath $ajustes) {
+    $m = [regex]::Match([IO.File]::ReadAllText($ajustes), '(?m)^\s*AGUA_SHADER_ORIGINAL\s*=\s*([0-9.]+)')
+    if ($m.Success) { $aguaOn = [double]$m.Groups[1].Value -ge 0.5 }
+}
+$matAgua = Join-Path $extTerreno "teu_agua.material"
+if ($aguaOn -and (Test-Path -LiteralPath $texJson) -and (Test-Path -LiteralPath $matAgua)) {
+    $ao = (Get-Content -LiteralPath $texJson -Raw -Encoding UTF8 | ConvertFrom-Json).agua_original
+    if ($ao) {
+        $extZona = Join-Path $raiz "build\texturas_originales\ext\$($ao.zona)"
+        $fuentes = @(Join-Path $extZona "$($ao.material).material") + @($ao.texturas | ForEach-Object { Join-Path $extZona "$_.dds" })
+        $faltan = $fuentes | Where-Object { -not (Test-Path -LiteralPath $_) }
+        if ($faltan) { Write-Host "   TEU_AVISO agua original: faltan $($faltan -join ', ')" }
+        else {
+            Copy-Item -LiteralPath $fuentes[0] $matAgua -Force
+            $fuentes | Select-Object -Skip 1 | ForEach-Object { Copy-Item -LiteralPath $_ $extTerreno -Force }
+            Write-Host "   agua: material $($ao.material) con $($ao.texturas.Count) texturas"
+        }
+    }
 }
 $packedFinal = Join-Path $build "Packed\$slot"
 Empaquetar $extTerreno (Join-Path $packedFinal "$slot.ar")

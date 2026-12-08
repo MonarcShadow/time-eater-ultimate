@@ -9,7 +9,7 @@ def construir():
     t = carretera(120, ancho=16, giro_grados=30, mat="ssh", muros=0.6, muro_der=3.0)   # curva a la izquierda
     for s in range(0, 121, 30):
         with en(t, s):
-            visual(0, 0, -2.5, (32, 120, 0.2), "ssh")
+            visual(0, 0, -2.5, (32, 120, 0.2), "agua")
     with en(t, 60):
         enemigo("ssh", 0, 3)
     anillos(10, 110, cada=6, tramo=t)
@@ -19,7 +19,7 @@ def construir():
     t = carretera(40, ancho=16, mat="ssh")
     for k in range(4):
         with en(t, 10 * k):
-            visual(0, 0, -6, (12, 60, 0.2), "ssh")
+            visual(0, 0, -6, (12, 60, 0.2), "agua")
     # el tanque químico hundido: rampa abajo, fondo largo, rampa arriba (muros altos de metal)
     t = carretera(60, ancho=16, dz=-8, mat="cpz", mat_muro="cpz", muros=3)
     anillos(10, 50, cada=5, tramo=t)

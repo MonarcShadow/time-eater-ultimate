@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.2
+Grieta del Tiempo:
+- **Cámara del loop:** ahora está en el centro del loop (a media altura y a mitad del largo), medio camino por fuera del borde derecho, y gira mirando a Sonic (`LOOP_CAMARA_MODO = 2`).
+- **Agua visible:** material propio, con el material original del mar de Seaside Hill (olas y reflejos). Antes salía con la textura de roca del camino y no se distinguía. Si se ve mal, `AGUA_SHADER_ORIGINAL = 0` deja una textura azul plana.
+- **Texturas que encajan:**
+  - El loop usa una sola textura a lo largo de la pista; antes alternaba suelo, pared y grietas, y giraba 90°.
+  - En las curvas, cada borde de la carretera tiene su propio largo.
+  - Los UV quedan cerca de 0, así no pierden detalle en tramos largos.
+  - Las rampas usan siempre la textura de suelo, y los tubos la de pared.
+  - Las ventanas de Speed Highway ya no muestran basura.
+- **Plataformas móviles:**
+  - lanzaderas sobre el agua en la sección 3, para cruzar sin boost;
+  - ascensores con anillos en el jardín (sección 10);
+  - plataformas que cruzan la avenida blanca (sección 14).
+- **Rutas alternativas:**
+  - **Sección 4, ruta alta:** un riel grind por el carril derecho sube a 12 m y pasa por encima de la recta y de la curva.
+  - **Sección 5, por la pared:** al final de la nave, por la izquierda, un carril rodea la torre por fuera y sube 24 m por la pared, con velocidad automática, hasta el pasillo de arriba. La escalera 2D sigue siendo la ruta lenta.
+  - **Sección 9, al caer:** si te caes en los huecos de los tejados 2 a 4, llegas a una calle de Spagonia 18 m más abajo, con enemigos. Dos resortes te devuelven a los tejados.
+- **Rutas secretas** (con ideas del Unleashed Project):
+  - **Sección 7:** un resorte disimulado junto al muro derecho, al empezar la bajada, lanza a un riel de azoteas. El riel se salta el escalón de 8 m.
+  - **Sección 3:** a mitad de la curva grande, el muro derecho es falso (lo delata una grieta morada). Detrás hay una cueva con agua y una lanzadera que sale después del hueco de la rampa.
+- Ajustes nuevos en `ajustes.conf`: `LOOP_CAMARA_MODO`, `LOOP_CAMARA_CENTRO_FUERA`, `AGUA_SHADER_ORIGINAL`, `CALLE_BAJADA`, `CALLE_RESORTE`, `PARED_AUTORUN_VELOCIDAD`, `SECRETO_SPRINGFAKE` y `SECRETO_RESORTE`.
+
 ## 0.8.1
 Grieta del Tiempo:
 - **Loop automático (sección 1):** como los de City Escape, al entrar Sonic va a velocidad fija toda la vuelta (`LOOP_AUTORUN_VELOCIDAD`, 60). Antes, sin boost, frenaba en lo más alto.
