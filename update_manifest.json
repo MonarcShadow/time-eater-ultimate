@@ -1,0 +1,123 @@
+{
+    "manifestVersion":  1,
+    "modVersion":  "0.8.2",
+    "basePath":  "https://raw.githubusercontent.com/MonarcShadow/time-eater-ultimate/hmm-update/",
+    "changelogPath":  "https://raw.githubusercontent.com/MonarcShadow/time-eater-ultimate/hmm-update/changelog.md",
+    "files":  [
+                  {
+                      "path":  "changelog.md",
+                      "sha256":  "428a2aee09180714d86b0fccc82ea7455336bfcabd3b35687221e1ae11418936",
+                      "size":  22389
+                  },
+                  {
+                      "path":  "disk/bb/#bde.ar.00",
+                      "sha256":  "a198117527098fb0c9b3639e5d79bcf865cffd51878f4ddad5726504d9866c69",
+                      "size":  72912
+                  },
+                  {
+                      "path":  "disk/bb/#bde.arl",
+                      "sha256":  "eefc7d099382c10419e04b5458e09e4de8f613caf7cdc1beb14f86cb79483b4d",
+                      "size":  214
+                  },
+                  {
+                      "path":  "disk/bb/#bpc.ar.00",
+                      "sha256":  "59a902a3ef9bca3494e0d01a1f7a86e33152bd8755bb952685904daabd6330cd",
+                      "size":  3445264
+                  },
+                  {
+                      "path":  "disk/bb/#bpc.arl",
+                      "sha256":  "4a95e6b23f991c8b985c14344fe4d7d64d4a059d6a18faddf6f6547daa896075",
+                      "size":  169
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bde/bde.ar.00",
+                      "sha256":  "66a2c54cff4730823891171d09b9628a5bf068d6d4d57831140cedc663883f9c",
+                      "size":  89612
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bde/bde.arl",
+                      "sha256":  "136cb421d0e9167f29bf1f0cf70f28808a0ec7fbd0144266878dfa50e5eb7e0b",
+                      "size":  211
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bde/Stage.pfd",
+                      "sha256":  "ba62dd1f6a897f9b0b54e9edc95cb8214c0b00aeee279068226b05435a30f716",
+                      "size":  2691
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bde/Stage-Add.pfd",
+                      "sha256":  "81e5bf2ff67fb1d01779ed1ff03bfbbaee1b840484253ab1302f132b81c6517f",
+                      "size":  16
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bpc/bpc.ar.00",
+                      "sha256":  "e8f1c3393ea643d94efc97c745994a6f824eb9713220e6acd95f16239de3ae98",
+                      "size":  10201964
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bpc/bpc.ar.01",
+                      "sha256":  "589935c19e2060d5af30969cb49b3e7e75da563cb4f37fd9a66c26e1b7abddec",
+                      "size":  3854156
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bpc/bpc.arl",
+                      "sha256":  "602704c4ae07d6bea0902ebf8a9cbff0b1d2ec793d27674411559d07ff4bacec",
+                      "size":  1955
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bpc/Stage.pfd",
+                      "sha256":  "eb15bcf4a537c8b584ef798fa299c67730f9f7c8be47a45c618de3e746fb0827",
+                      "size":  1313053
+                  },
+                  {
+                      "path":  "disk/bb/Packed/bpc/Stage-Add.pfd",
+                      "sha256":  "81e5bf2ff67fb1d01779ed1ff03bfbbaee1b840484253ab1302f132b81c6517f",
+                      "size":  16
+                  },
+                  {
+                      "path":  "disk/bb2/#bsd.ar.00",
+                      "sha256":  "4ba7df2f2dcae65a823b6a0dbfa64e1a41124c8b027487c706b706fc6b0ba9d0",
+                      "size":  77008
+                  },
+                  {
+                      "path":  "disk/bb2/#bsd.arl",
+                      "sha256":  "4eeb297b0580c7087828a1034cd38665f502f804fc7039c19e416852aa99683a",
+                      "size":  167
+                  },
+                  {
+                      "path":  "disk/bb2/Packed/bsd/bsd.ar.00",
+                      "sha256":  "53fde541cbcf2984d2df79ba2d322540b6df47981535fae9e20fe256ebfa6dd3",
+                      "size":  2972748
+                  },
+                  {
+                      "path":  "disk/bb2/Packed/bsd/bsd.arl",
+                      "sha256":  "cd449ab6a38442639428d684f9d779c40d709bf44a9e67760ed88fe524ba17a2",
+                      "size":  558
+                  },
+                  {
+                      "path":  "disk/bb2/Packed/bsd/Stage.pfd",
+                      "sha256":  "5265bd3acb38f4cead457363f6c97a0093699551a63a92322d99330795b11204",
+                      "size":  2697
+                  },
+                  {
+                      "path":  "disk/bb2/Packed/bsd/Stage-Add.pfd",
+                      "sha256":  "81e5bf2ff67fb1d01779ed1ff03bfbbaee1b840484253ab1302f132b81c6517f",
+                      "size":  16
+                  },
+                  {
+                      "path":  "disk/bb3/#Application.ar.00",
+                      "sha256":  "09618e5b4f38ecb796be04e1ccc7b8ef28f8b38f4a054eeb02dd5f42c3364f17",
+                      "size":  175711
+                  },
+                  {
+                      "path":  "disk/bb3/#Application.arl",
+                      "sha256":  "b9de931c539f6ec71c97b6df7a0bb5d73c653172b0199b3944dc305a38541093",
+                      "size":  501
+                  },
+                  {
+                      "path":  "mod.ini",
+                      "sha256":  "51a5994c74a8d14b45d93e17eb8a43a7c4de9a517c931be3f0b6b51a55fc765d",
+                      "size":  575
+                  }
+              ]
+}
