@@ -1,4 +1,4 @@
-# 7. Rascacielos invertido: Speed Highway + fachada de Chemical Plant + cascada de Green Hill (~20 s)
+# 8. Rascacielos invertido: Speed Highway + fachada de Chemical Plant + cascada de Green Hill (~20 s)
 from base import *  # noqa: F401,F403
 
 
@@ -13,11 +13,11 @@ def riel_azoteas(t_bajada, t_llano, lado=-4.0, alto=12.0):
     fin = puntos_tramo(t_llano, 0.0, t_llano.largo, lado, lambda s: alto - (alto - 9.0) * suave(s / t_llano.largo))
     pts += fin[1:]
     x, y, z, th = t_llano.estado(t_llano.largo)                         # 10 m sobre la plataforma del escalón
-    for d in (4.0, 8.0, 10.0):
+    for d in (4.0, 8.0, 10.0):                       # 0.9.0: acaba 0,5 m sobre la plataforma (antes se metía 1 m)
         pts.append((x + d * math.cos(th) - lado * math.sin(th), y + d * math.sin(th) + lado * math.cos(th),
-                    z + 9.0 - 0.2 * d))
-    riel_grind("s7_riel_azoteas@GR", pts)
-    registrar_ramal("s7_secreto_azoteas", pts)
+                    z + 9.0 - 0.05 * d))
+    riel_grind("s8_riel_azoteas@GR", pts)
+    registrar_ramal("s8_secreto_azoteas", pts)
     for p in pts[2:-3:2]:
         obj("Ring", CAMPOS_RING, pos=(p[0], p[1], p[2] + 1.0))
     for p in pts[3:-3:12]:                                              # antenas de las azoteas (sin colisión)
@@ -25,7 +25,7 @@ def riel_azoteas(t_bajada, t_llano, lado=-4.0, alto=12.0):
 
 
 def construir():
-    seccion("7 Rascacielos invertido")
+    seccion("8 Rascacielos invertido")
     t = carretera(15, ancho=14, mat="sph")
     with en(t, 12):
         costura(14)
@@ -54,12 +54,31 @@ def construir():
     riel_azoteas(t_bajada, t_llano)
     resorte_vertical(-3, 0, 0, velocidad=42, mantener=8)                      # escalón de 8 m (calibrado en el juego)
     plataforma(0, 0, 8, 30, 14, alto=8, mat="sph")
+    K.z += 8                                                                  # 0.9.0: el eje sube al escalón aquí
+    registrar_eje(0.0)                                                        # (y no en diagonal hasta su final)
     K.avanzar(30)
-    K.z += 8
     sumar_tiempo(2, 30)
+    super_anillo(-14, -4, 1.2)                                                  # 0.9.0: premio al final del riel secreto
+
+    # azoteas (0.9.0, zona 3D más larga): curva a la izquierda por las azoteas, tres azoteas separadas por huecos y
+    # curva de vuelta al rumbo (el giro neto es 0: el rumbo del pozo final está comprobado)
+    t = carretera(90, ancho=16, giro_grados=20, mat="sph", mat_muro="cpz", muros=1.0)
+    for s, lado in ((30, 4), (65, -4)):
+        with en(t, s):
+            enemigo("sph", 0, lado)
+    for s in (20, 50, 80):
+        with en(t, s):
+            for lado in (-11, 11):
+                tubo((0, lado, 0), (0, lado, 9), 0.25, "sph", n=4)                # antenas
+    anillos(10, 85, cada=6, tramo=t)
+    plataformas_3d(3, largo=26, hueco=8, ancho=14, mats=("sph", "cpz"), dz=(0, 1.0, -1.0), muerte=30, enemigos="sph")
+    t = carretera(90, ancho=16, giro_grados=-20, mat="sph", mat_muro="cpz", muros=1.0)
+    with en(t, 45):
+        enemigo("cte", 0, -3)
+    anillos(10, 85, cada=6, tramo=t, lado=3)
 
     # segunda fachada (nuevo en 0.7.0): quickstep cuesta abajo entre ventanas y tanques, con coches en los carriles
-    t = quickstep("s7_qs", 200, dz=-30, mat="sph", mat_muro="cpz")
+    t = quickstep("s8_qs", 200, dz=-30, mat="sph", mat_muro="cpz")
     for s, lado in ((35, 4), (55, -4), (80, 0), (100, 4), (125, -4), (145, 0), (160, 4)):
         with en(t, s):
             decorado(0, lado, 0, (3.5, 2.2, 1.6), "sph")
@@ -77,4 +96,4 @@ def construir():
         with en(t, s):
             enemigo(zona, 0, lado)
     # bajada en 2D por los andamios de la fachada
-    tramo_2d("s7_2d", (0, -1.5, -3.0, -1.5, -3.0, -4.5, -6.0), mats=("sph", "cpz"), tubos="cpz", mat_salida="sph", enemigos="sph")
+    tramo_2d("s8_2d", (0, -1.5, -3.0, -1.5, -3.0, -4.5, -6.0), mats=("sph", "cpz"), tubos="cpz", mat_salida="sph", enemigos="sph")

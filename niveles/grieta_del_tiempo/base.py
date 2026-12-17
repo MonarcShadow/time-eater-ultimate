@@ -23,11 +23,11 @@ from plantillas_objetos import PLANTILLAS  # noqa: E402
 AJUSTES_POR_DEFECTO = {
     "HOMING_ALCANCE_3D": 32.0,     # m; el juego trae 21.1
     "HOMING_ALCANCE_2D": 20.0,     # m; el juego trae 13.5
-    "GIRO_CAMARA_RELOJ": 180.0,    # grados; planeo de la sección 11 ("casi ideal" en la prueba de la 0.7.2)
-    "GIRO_CAMARA_PLANEO": 135.0,   # grados; planeo final (sección 12)
+    "GIRO_CAMARA_RELOJ": 180.0,    # grados; planeo de la sección 12 ("casi ideal" en la prueba de la 0.7.2)
+    "GIRO_CAMARA_PLANEO": 135.0,   # grados; planeo final (sección 13)
     "MARGEN_CAMBIO_2D": 40.0,      # m libres de huecos y enemigos a cada lado de un cambio 3D<->2D (~2 s corriendo)
     "INICIO_SECCION": 0.0,         # 0 = salida original; N = checkpoint de la sección N (solo para pruebas)
-    "RAMPA_TEJADO_ALTO": 1.2,      # m; cuña en el borde de los tejados de la sección 9
+    "RAMPA_TEJADO_ALTO": 1.2,      # m; cuña en el borde de los tejados de la sección 10
     "RAMPA_TEJADO_ANGULO": 25.0,   # grados de esa cuña (a 45° se salía demasiado alto, 0.7.4)
     "GIMMICKS_NUEVOS": 1.0,        # 1 = JumpPole, Pulley, WallJumpBlock e IronPole; 0 = sin ellos
     "BARRA_GIRO_LARGO": 6.0,       # m; PoleLen de la IronPole3D de la sección 3
@@ -51,10 +51,25 @@ AJUSTES_POR_DEFECTO = {
     "LOOP_CAMARA_EASE": 0.6,
     "LOOP_CAMARA_MODO": 2.0,       # 2: en el centro del loop (0.8.2); 1: al costado (0.8.1); 0: frontal (0.7.17)
     "AGUA_SHADER_ORIGINAL": 1.0,
-    "PARED_AUTORUN_VELOCIDAD": 45.0,  # m/s forzados en la subida por la pared de la sección 5 (0.8.3)
+    "PARED_AUTORUN_VELOCIDAD": 45.0,  # m/s forzados en la subida por la pared de la sección 6 (0.8.3)
+    "TORRE_AUTORUN": 50.0,         # m/s del AutorunStartSimpleCollision al pie de la torre de la sección 12 (euc200: 50)
+    "TORRE_ALTO_S12": 160.0,       # m de pared de la torre del reloj (sección 12); 0 = sin subida (como en la 0.8.2)
+    "TORRE_ARO_VELOCIDAD": 25.0,   # FirstSpeed de los RainbowRing de arriba de las subidas por la pared (euc200: 79)
+    "TORRE_ARO_INCLINACION": 20.0,  # grados desde la vertical hacia adelante con que lanzan esos aros
+    "TORRE_ECHASER": 1.0,          # 1 = E-Chasers persiguiendo por la pared de la torre (como en euc200)
+    "TORRE_CAMARA_PITCH": -60.0,   # cámara de la subida: desde abajo mirando hacia arriba (euc200: -60)
+    "TORRE_CAMARA_DISTANCIA": 6.0,  # m (euc200: 4)
+    "MAR_LARGO": 1500.0,           # m de mar de la sección 4 (0.9.0)
+    "MAR_PROFUNDIDAD": 36.0,       # m del fondo marino bajo la superficie
+    "MAR_RESORTE": 32.0,           # velocidad de los resortes de las escaleras submarinas
+    "MAR_AGUA_PASO": 1.0,          # 1 = volumen de agua de Seaside Hill (inside02) bajo la superficie; 0 = sin él
+    "MAR_BURBUJAS": 1.0,           # 1 = SshBubble (burbujas de aire) en las escaleras submarinas
+    "FONDO": 1.0,                  # 1 = fondo no interactivo (siluetas lejanas por sección, 0.9.0)
+    "FONDO_DENSIDAD": 1.0,         # multiplica el número de piezas del fondo
+    "FONDO_NIEBLA_LEJOS": 0.0,     # m de la niebla del escenario (0 = la original de bpc, 5000)
     "SECRETO_SPRINGFAKE": 1.0,     # 1: los resortes secretos son SpringFake (disimulados); 0: Spring normal
-    "SECRETO_RESORTE": 32.0,       # velocidad del resorte secreto de la sección 7 (al riel de las azoteas)
-    "CALLE_BAJADA": 18.0,          # m de la calle de la sección 9 bajo los tejados (ruta al caer, 0.8.3)
+    "SECRETO_RESORTE": 32.0,       # velocidad del resorte secreto de la sección 8 (al riel de las azoteas)
+    "CALLE_BAJADA": 18.0,          # m de la calle de la sección 10 bajo los tejados (ruta al caer, 0.8.3)
     "CALLE_RESORTE": 30.0,         # velocidad de los dos resortes para volver de la calle a los tejados   # 1: el agua usa el material original de Seaside Hill (0.8.2); 0: textura plana
     "LOOP_CAMARA_CENTRO_FUERA": -1.0,  # m por fuera del borde derecho de la pista en el modo 2 (<0: medio ancho)
     "LOOP_AUTORUN_VELOCIDAD": 60.0,  # m/s forzados por el AutorunStartCollision del loop (0.8.1)
@@ -64,9 +79,9 @@ AJUSTES_POR_DEFECTO = {
     "RIEL_CAMARA_DISTANCIA": 6.0,  # m (euc200: 4-5)
     "LIGHT_DASH_SEPARACION": 1.1,  # m entre anillos de light dash (pla204: 1,13; con 1,5-2 m Sonic no seguía las curvas)
     "LIGHT_DASH_GIRO_MAX": 6.0,    # grados máximos de giro entre dos anillos seguidos (pla204: 5,9)
-    "LIGHT_DASH_HUECO": 50.0,      # m del hueco del desafío aéreo de la sección 9 (con 24 se cruzaba con air boost)
-    "LIGHT_DASH_REBOTE": 4.0,      # m del primer anillo de la sección 9 sobre el tercer Spinner (rebote del homing)
-    "LIGHT_DASH_ESPIRAL_RADIO": 4.0,  # m de radio de la espiral de light dash de la sección 9 (0.7.17)
+    "LIGHT_DASH_HUECO": 50.0,      # m del hueco del desafío aéreo de la sección 10 (con 24 se cruzaba con air boost)
+    "LIGHT_DASH_REBOTE": 4.0,      # m del primer anillo de la sección 10 sobre el tercer Spinner (rebote del homing)
+    "LIGHT_DASH_ESPIRAL_RADIO": 4.0,  # m de radio de la espiral de light dash de la sección 10 (0.7.17)
 }
 
 
@@ -373,8 +388,20 @@ ULTIMO_ANCHO = [12.0]  # ancho final de la última carretera (0.7.16: los tramos
 # profunda + swa_col_player 10; tag AGUAHONDA, que construir_nivel.ps1 añade a los del HavokConverter.ini): con panel o
 # boost se cruza (prueba de la 0.7.5). Descartadas: sea01 (material 12 + 5) mata aunque se vaya con boost (0.7.4);
 # inside02 (material 14 + 23) no mata pero se atraviesa: es agua para nadar dentro (servirá para el tanque de CPZ).
-AGUA = {"B": Malla()}
-TAGS_AGUA = {"B": "AGUAHONDA"}
+# 0.9.0: cada cuerpo de agua va en su propio objeto (Havok trata el agua como envolvente convexa: varios trozos en un
+# mismo objeto se unirían). Tags: AGUAHONDA (correr encima) y AGUAPASO (inside02, 14 + 23: se entra sin morir; es el
+# volumen bajo el mar de la sección 4).
+TAGS_AGUA = {"B": "AGUAHONDA", "PASO": "AGUAPASO"}
+AGUA_CUERPOS = []      # (Malla, tag)
+FONDO = Malla()        # 0.9.0: fondo no interactivo (sin colisión), en su propio objeto
+ARCHIVOS_ENEMIGOS_EXTRA = set()   # archivos de enemigos que no son de la tabla ENEMIGOS (p. ej. EnemyEChaser)
+
+
+def cuerpo_agua(variante="B"):
+    """Malla nueva para un cuerpo de agua (se exporta como objeto aparte con el tag de la variante)."""
+    m = Malla()
+    AGUA_CUERPOS.append((m, TAGS_AGUA[variante]))
+    return m
 GUIAS = []             # (nombre, ID) de las splines guía (tirolinas): se declaran en Stage.stg.xml como <Guide>
 OBJETOS = []           # (xml) set data
 CURVAS = []            # (nombre, [[puntos riel 1], [puntos riel 2]?])
@@ -586,6 +613,17 @@ class ramal:
         K.x, K.y, K.z, K.th, K.pend, ULTIMO_ANCHO[0], RITMO[0], RAMAL[0] = self.guardado
 
 
+RAMALES_POR_RESORTE = set()   # ramales de caída que vuelven a la ruta con resortes (no se exige que acaben en ella)
+
+
+def marcar_ramal(p):
+    """Anota un punto absoluto (p. ej. el final de una plataforma) en el eje del ramal que se está construyendo."""
+    if RAMAL[0]:
+        ult = [e for e in EJE_RAMAL if e[4] == RAMAL[0]]
+        s_r = (ult[-1][3] + math.dist(p, ult[-1][:3])) if ult else 0.0
+        EJE_RAMAL.append((p[0], p[1], p[2], s_r, RAMAL[0]))
+
+
 def comprobar_ramales(dist_h=9.0, dist_v=3.0, margen=35.0):
     """Avisa si un ramal se mete dentro de la ruta principal (a menos de dist_h en horizontal y dist_v en vertical),
     fuera de sus primeros y últimos 'margen' metros (donde sale de ella y vuelve a ella)."""
@@ -605,10 +643,127 @@ def comprobar_ramales(dist_h=9.0, dist_v=3.0, margen=35.0):
                 avisos.add((n, SECCIONES[q[4]][0] if q[4] >= 0 else "?"))
     for n, sec in sorted(avisos):
         print(f"TEU_AVISO ramal '{n}' se mete en la ruta principal ({sec})")
+    # 0.9.0: cada ramal debe volver a la ruta principal: su último punto a <= 15 m en horizontal y <= 3 m de altura de
+    # un punto del eje (los de caída, en RAMALES_POR_RESORTE, vuelven con resortes)
+    ultimos = {}
+    for x, y, z, s_r, n in EJE_RAMAL:
+        if s_r >= ultimos.get(n, (-1.0,))[0]:
+            ultimos[n] = (s_r, x, y, z)
+    for n, (_, x, y, z) in sorted(ultimos.items()):
+        if n in RAMALES_POR_RESORTE:
+            continue
+        d = float("inf")                       # distancia a los segmentos del eje (un avance largo es un solo punto)
+        for a_, b_ in zip(EJE, EJE[1:]):
+            dh, dv = _dist_segmento((x, y, z), a_, b_)
+            if dv <= 3.0:
+                d = min(d, dh)
+        if d > 15.0:
+            print(f"TEU_AVISO ramal '{n}' no vuelve a la ruta principal (su final queda a {d:.0f} m)")
+            avisos.add((n, "final"))
     print(f"TEU_RAMALES {len(largos)} ramales: " + ", ".join(
         f"{n} {l:.0f} m (a {minimo.get(n, (float('inf'), 0))[0]:.0f} m del eje en su metro "
         f"{minimo.get(n, (0, 0))[1]:.0f})" for n, l in largos.items()))
     return len(avisos)
+
+
+def _triangulos(malla):
+    """Triángulos (numpy, n × 3 × 3) de una Malla (las caras de 4 vértices se parten en dos)."""
+    import numpy as np
+    v = np.array(malla.v, dtype=float)
+    tris = []
+    for f in malla.f:
+        for k in range(1, len(f) - 1):
+            tris.append((f[0], f[k], f[k + 1]))
+    return v[np.array(tris)] if tris else np.zeros((0, 3, 3))
+
+
+def _dist_punto_triangulos(p, T):
+    """Distancia de p a cada triángulo de T (n × 3 × 3), vectorizada (Ericson, Real-Time Collision Detection 5.1.5)."""
+    import numpy as np
+    a, b, c = T[:, 0], T[:, 1], T[:, 2]
+    ab, ac, ap = b - a, c - a, p - a
+    d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1)
+    bp = p - b
+    d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1)
+    cp = p - c
+    d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1)
+    va = d3 * d6 - d5 * d4
+    vb = d5 * d2 - d1 * d6
+    vc = d1 * d4 - d3 * d2
+    den = va + vb + vc
+    den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+    v_ = vb / den
+    w_ = vc / den
+    q = a + ab * v_[:, None] + ac * w_[:, None]                     # dentro de la cara
+    # regiones de vértices y aristas
+    m = (d1 <= 0) & (d2 <= 0)
+    q[m] = a[m]
+    m = (d3 >= 0) & (d4 <= d3)
+    q[m] = b[m]
+    m = (d6 >= 0) & (d5 <= d6)
+    q[m] = c[m]
+    m = (vc <= 0) & (d1 >= 0) & (d3 <= 0)
+    t = d1 / np.where(np.abs(d1 - d3) < 1e-12, 1e-12, d1 - d3)
+    q[m] = (a + ab * t[:, None])[m]
+    m = (vb <= 0) & (d2 >= 0) & (d6 <= 0)
+    t = d2 / np.where(np.abs(d2 - d6) < 1e-12, 1e-12, d2 - d6)
+    q[m] = (a + ac * t[:, None])[m]
+    m = (va <= 0) & ((d4 - d3) >= 0) & ((d5 - d6) >= 0)
+    t = (d4 - d3) / np.where(np.abs((d4 - d3) + (d5 - d6)) < 1e-12, 1e-12, (d4 - d3) + (d5 - d6))
+    q[m] = (b + (c - b) * t[:, None])[m]
+    return np.sqrt(((p - q) ** 2).sum(1))
+
+
+def comprobar_rieles(inicio=10.0, fin=4.0, pegado=0.25, radio_sonic=0.45, alto_sonic=(0.4, 1.4)):
+    """0.9.0: avisa si el principio (primeros 'inicio' m) o el final (últimos 'fin' m) de un riel de grind (@GR) está
+    superpuesto con el terreno sólido: una cara a menos de 'pegado' m de la spline (el riel queda dentro o encima
+    del suelo o de una pared) o dentro del espacio que ocupa Sonic sobre el riel (cilindro de 'radio_sonic' m entre
+    'alto_sonic' m por encima). El suelo bajo el riel a 0,35 m (riel()) no cuenta."""
+    import numpy as np
+    T = _triangulos(SOLIDO)
+    tmin, tmax = T.min(1), T.max(1)
+    avisos = 0
+    n = 0
+    for nombre, rieles in CURVAS:
+        if "@GR" not in nombre:
+            continue
+        for pts in rieles:
+            n += 1
+            largos = [0.0]
+            for a, b in zip(pts, pts[1:]):
+                largos.append(largos[-1] + math.dist(a, b))
+            total = largos[-1]
+
+            def punto(s_):
+                for (a, b), l0, l1 in zip(zip(pts, pts[1:]), largos, largos[1:]):
+                    if l0 <= s_ <= l1:
+                        t = (s_ - l0) / (l1 - l0) if l1 > l0 else 0.0
+                        return np.array([a[k] + (b[k] - a[k]) * t for k in range(3)])
+                return np.array(pts[-1], dtype=float)
+            for extremo, s0, s1 in (("empieza", 0.0, min(inicio, total)), ("acaba", max(0.0, total - fin), total)):
+                muestras = [punto(s0 + (s1 - s0) * k / 20) for k in range(21)]
+                caja_min = np.min(muestras, 0) - 2.0
+                caja_max = np.max(muestras, 0) + 2.0
+                sel = np.all(tmax >= caja_min, 1) & np.all(tmin <= caja_max, 1)
+                Ts = T[sel]
+                if not len(Ts):
+                    continue
+                peor = None
+                for k, q in enumerate(muestras):
+                    d = _dist_punto_triangulos(q, Ts).min()
+                    if d < pegado:
+                        peor = peor or (f"a {d:.2f} m del terreno", s0 + (s1 - s0) * k / 20)
+                    for h in np.linspace(alto_sonic[0], alto_sonic[1], 4):
+                        d2 = _dist_punto_triangulos(q + np.array([0.0, 0.0, h]), Ts).min()
+                        if d2 < radio_sonic:
+                            peor = peor or (f"terreno a {d2:.2f} m del cuerpo de Sonic ({h:.1f} m sobre el riel)",
+                                            s0 + (s1 - s0) * k / 20)
+                            break
+                if peor:
+                    avisos += 1
+                    print(f"TEU_AVISO riel '{nombre}' {extremo} superpuesto: {peor[0]} en su metro {peor[1]:.1f}")
+    print(f"TEU_RIELES {n} rieles de grind revisados, {avisos} avisos")
+    return avisos
 
 
 def plataforma_movil(adelante, lado=0.0, arriba=0.0, tipo="lanzadera", hasta=None, velocidad=4.0, espera=2.0,
@@ -772,15 +927,17 @@ def cuna(adelante, lado, largo, ancho, alto, mat):
         SOLIDO.cara(cara, mat, hacia=fuera, variante="suelo" if cara[0] is a0 and cara[1] is a2 else "pared")
 
 
-def agua(adelante, largo, ancho=20.0, variante="B", profundidad=12.0):
+def agua(adelante, largo, ancho=20.0, variante="B", profundidad=12.0, muerte=True, cuerpo=None):
     """Tramo de agua para cruzar corriendo con el boost: colisión de agua 0,2 m bajo la pista, placa azul visual y suelo
-    de muerte debajo (sin boost, Sonic se hunde). Ver AGUA."""
+    de muerte debajo (sin boost, Sonic se hunde). Ver TAGS_AGUA. 0.9.0: muerte=False quita el suelo de muerte (el mar de
+    la sección 4 tiene debajo un fondo marino); cuerpo = Malla de cuerpo_agua() para juntar varios tramos seguidos."""
     x, y, z = K.frame(adelante + largo / 2, 0, -0.2)
-    AGUA[variante].caja((x, y, z - 0.5), (largo, ancho, 0.5), K.th, "ssh")
+    (cuerpo or cuerpo_agua(variante)).caja((x, y, z - 0.5), (largo, ancho, 0.5), K.th, "ssh")
     # 0.8.2: material propio "agua" (desde la 0.8.0 salía con la textura de roca del camino y no se distinguía) y la
     # superficie 0,07 m bajo la pista
     visual(adelante + largo / 2, 0, -0.09, (largo, ancho, 0.04), "agua")
-    suelo_muerte(adelante, largo, ancho=ancho + 20, profundidad=profundidad)
+    if muerte:
+        suelo_muerte(adelante, largo, ancho=ancho + 20, profundidad=profundidad)
 
 
 def suelo_muerte(adelante, largo, ancho=30.0, profundidad=15.0):
@@ -1017,7 +1174,7 @@ def egg_fighter(adelante, lado=0.0):
 
 def archivos_enemigos():
     """Archivos de EnemyArchiveTree que necesitan los enemigos colocados (para comprobar nivel.json)."""
-    return sorted({a for z in ZONAS_USADAS for a in ENEMIGOS[z][2]})
+    return sorted({a for z in ZONAS_USADAS for a in ENEMIGOS[z][2]} | ARCHIVOS_ENEMIGOS_EXTRA)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1362,7 +1519,7 @@ def camara_loop(adelante, lado_entrada, lado_salida, arriba, radio=None, ancho=1
     a = AJUSTES
     # en el eje de llegada, como en ghz200 (centrado entre entrada y salida, el volumen de 8 m dejaba fuera la entrada)
     eje = lado_entrada
-    if radio is None:                    # riel de la sección 4: valores tal cual
+    if radio is None:                    # riel de la sección 5: valores tal cual
         z = arriba + a["LOOP_CAMARA_ALTO"]
         id_pan = camara_pan(adelante - a["LOOP_CAMARA_ADELANTO"], eje, z, distancia=a["LOOP_CAMARA_DISTANCIA"],
                             fovy=a["LOOP_CAMARA_FOVY"])
@@ -1492,7 +1649,9 @@ def quickstep(nombre, largo, dz=0.0, ancho=16, mat="gris", mat_muro=None):
 def riel(nombre, largo, caida, plataforma_final=40, ancho=14, mat="gris", vuelta=None, desplazamiento=4.0):
     """Riel de grind sobre el vacío desde el final de una carretera: baja 'caida' m en 'largo' m.
     vuelta: radio de un loop vertical a mitad del riel (o None). Crea la carretera de llegada (sin paneles, para frenar)."""
-    p0 = K.frame(-6, 0, 0.35)
+    # 0.9.0: empieza 1 m pasado el final de la carretera (hasta la 0.8.2 empezaba 6 m antes, tumbado sobre ella:
+    # comprobar_rieles lo daba como superpuesto con el suelo)
+    p0 = K.frame(1.0, 0, 0.35)
     p1 = K.frame(largo * 0.45, 0, -caida * 0.4)
     p2 = K.frame(largo, 0, -caida)
     if vuelta:
@@ -1506,7 +1665,7 @@ def riel(nombre, largo, caida, plataforma_final=40, ancho=14, mat="gris", vuelta
             pts_loop.append(K.frame(x1 + vuelta * math.sin(a), desplazamiento * suave, -caida * 0.4 + vuelta * (1 - math.cos(a))))
         p2 = K.frame(largo, desplazamiento, -caida)
         puntos = [p0, p1] + pts_loop + [K.frame(x1 + 0.5, desplazamiento, -caida * 0.4 - 0.1), p2]
-        f = (x1 - 8 + 6) / (x1 + 6)                             # 8 m antes del loop, sobre el riel
+        f = (x1 - 8 - 1) / (x1 - 1)                             # 8 m antes del loop, sobre el riel
         grind_dash(tuple(a + (b - a) * f for a, b in zip(p0, p1)))
         camara_loop(x1, 0.0, desplazamiento, -caida * 0.4)   # cámara del primer loop de ghz200 (0.7.11)
     else:
@@ -1523,6 +1682,357 @@ def riel(nombre, largo, caida, plataforma_final=40, ancho=14, mat="gris", vuelta
 # Gimmicks nuevos de la 0.7.4 (campos copiados de los originales; sin probar todavía en el juego).
 # Con GIMMICKS_NUEVOS = 0 en ajustes.conf no se colocan JumpPole, Pulley ni WallJumpBlock.
 # ----------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------
+# 0.9.0: subida corriendo por la pared, como la torre del reloj de Rooftop Run (euc200, x -399 z -1369: modo Forward
+# con control de gravedad, autorun a 50, quickstep de 3 carriles por la pared, E-Chasers y RainbowRing arriba)
+# ----------------------------------------------------------------------------------------------
+def q_mul(a, b):
+    """Producto de cuaterniones (w, x, y, z)."""
+    w1, x1, y1, z1 = a
+    w2, x2, y2, z2 = b
+    return (w1 * w2 - x1 * x2 - y1 * y2 - z1 * z2, w1 * x2 + x1 * w2 + y1 * z2 - z1 * y2,
+            w1 * y2 - x1 * z2 + y1 * w2 + z1 * x2, w1 * z2 + x1 * y2 - y1 * x2 + z1 * w2)
+
+
+Q_ARRIBA = (0.707107, -0.707107, 0.0, 0.0)   # caja tumbada que se cruza hacia ARRIBA (Z local -> +Y del juego)
+
+
+def q_arriba():
+    """Activadores que se cruzan subiendo (como el AutorunFinishSimpleCollision de la torre de euc200)."""
+    return q_mul(q_yaw(), Q_ARRIBA)
+
+
+def q_lanzar(arriba_grados):
+    """Giro de un DashRing / RainbowRing (frente -Z local) que lanza hacia adelante y 'arriba_grados' hacia arriba
+    (misma fórmula que aro_impulso_inclinado con bajada = -arriba)."""
+    phi = math.pi / 2 + K.th + math.pi
+    alfa = math.radians(arriba_grados)
+    c1, s1, c2, s2 = math.cos(phi / 2), math.sin(phi / 2), math.cos(alfa / 2), math.sin(alfa / 2)
+    return (c1 * c2, c1 * s2, s1 * c2, -s1 * s2)
+
+
+def superficie_perfil(perfil, ancho, mat, grosor=1.0, tapa_final=True):
+    """Superficie sólida de 'grosor' m que sigue un perfil [((u, w), (nu, nw)), ...] (u adelante, w arriba; n = normal
+    hacia el lado de Sonic), de 'ancho' m centrada en el eje. Pista lisa con UV a lo largo, dorso, laterales y tapa
+    en el último punto (0.8.3 subida_pared, generalizado en la 0.9.0)."""
+    def P(u, w, v):
+        return K.frame(u, v, w)
+    largo_arco = [0.0]
+    for (a, _), (b, _) in zip(perfil, perfil[1:]):
+        largo_arco.append(largo_arco[-1] + math.dist(a, b))
+    h = ancho / 2
+    for i in range(len(perfil) - 1):
+        (u0, w0), n0 = perfil[i]
+        (u1, w1), n1 = perfil[i + 1]
+        nm = ((n0[0] + n1[0]) / 2, (n0[1] + n1[1]) / 2)
+        um, wm = (u0 + u1) / 2, (w0 + w1) / 2
+        lado_sonic = P(um + nm[0] * 3, wm + nm[1] * 3, 0)
+        detras = P(um - nm[0] * 3, wm - nm[1] * 3, 0)
+        e0 = (u0 - n0[0] * grosor, w0 - n0[1] * grosor)
+        e1 = (u1 - n1[0] * grosor, w1 - n1[1] * grosor)
+        s0, s1 = largo_arco[i] / 4, largo_arco[i + 1] / 4
+        SOLIDO.cara([P(u0, w0, -h), P(u1, w1, -h), P(u1, w1, h), P(u0, w0, h)], mat,
+                    [(s0, -h / 4), (s1, -h / 4), (s1, h / 4), (s0, h / 4)], hacia=lado_sonic, variante="liso")
+        SOLIDO.cara([P(*e0, -h), P(*e1, -h), P(*e1, h), P(*e0, h)], mat, hacia=detras, variante="pared")
+        for v in (-h, h):
+            SOLIDO.cara([P(u0, w0, v), P(u1, w1, v), P(*e1, v), P(*e0, v)], mat, hacia=P(um, wm, v * 3), variante="pared")
+    if tapa_final:
+        (u, w), n = perfil[-1]
+        e = (u - n[0] * grosor, w - n[1] * grosor)
+        fuera = P(u - n[1] * 3 - n[0] * grosor / 2, w + n[0] * 3 - n[1] * grosor / 2, 0)
+        SOLIDO.cara([P(u, w, -h), P(*e, -h), P(*e, h), P(u, w, h)], mat, hacia=fuera, variante="liso")
+    return largo_arco[-1]
+
+
+FORWARD_TORRE = ("<Template>0</Template><m_CurveCorrectionForce>1</m_CurveCorrectionForce>"
+                 "<m_DashPathSideMoveRate>0.6</m_DashPathSideMoveRate><m_IsEnableAirBoost>false</m_IsEnableAirBoost>"
+                 "<m_IsGravityControl>true</m_IsGravityControl><m_IsLimitEdge>true</m_IsLimitEdge>"
+                 "<m_IsReverseCameraEnable>false</m_IsReverseCameraEnable><m_PathCorrectionForce>1</m_PathCorrectionForce>")
+
+
+def subida_torre(nombre, alto, ancho=10.0, mat="euc", radio=6.0, velocidad=None, echaser=True, cam_fondo=8.0,
+                 prioridad_camara=3, grosor=1.0, salida=2.0):
+    """Subida corriendo por una pared vertical de 'alto' m que empieza 'radio' m delante del cursor, tras un cuarto de
+    tubo cóncavo (0.9.0, receta de la torre del reloj de euc200):
+      - al pie: ChangeMode_3DtoForward con control de gravedad (campos de euc200) y AutorunStartSimpleCollision;
+      - por la pared: quickstep nombre@QS de 3 carriles a 3 m (dos splines, como quick003@QS), anillos, una cámara
+        ObjCameraParallel desde abajo (TORRE_CAMARA_*) y, si mide más de 60 m, E-Chasers (EnemyEChaserManager con un
+        EventCollision que los suelta y otro que los para) y un AutorunStartCollision a 60 m/s cerca de arriba;
+      - arriba: 3 RainbowRing que lanzan por encima del borde (TORRE_ARO_*), AutorunFinishSimpleCollision y la salida
+        del modo Forward, ya pasado el borde.
+    salida: metros desde la parte de atrás de la pared hasta la salida del modo Forward (arriba).
+    No mueve el cursor: devuelve 'alto'. Arriba, la pared acaba en una tapa plana de 'grosor' m; lo que haya encima
+    (plataforma, explanada) lo pone quien la llama, a partir de radio + grosor."""
+    vel = velocidad or AJUSTES["TORRE_AUTORUN"]
+    r = radio
+
+    def P(u, w, v=0.0):
+        return K.frame(u, v, w)
+    perfil = []
+    for k in range(11):                                   # cuarto de tubo cóncavo: centro (0, r)
+        a = math.pi / 2 * k / 10
+        perfil.append(((r * math.sin(a), r - r * math.cos(a)), (-math.sin(a), math.cos(a))))
+    perfil.append(((r, alto), (-1.0, 0.0)))               # pared vertical
+    superficie_perfil(perfil, ancho, mat, grosor)
+    # quickstep por la pared: dos splines a los lados (euc200: 7,9 m; PathNum 3, Space 3)
+    v_qs = min(4.0, ancho / 2 - 1.0)
+    rieles = []
+    for v in (-v_qs, v_qs):
+        pts = [P(-14, 0, v), P(-7, 0, v)] + [P(u, w, v) for (u, w), _ in perfil[:-1]]
+        w = r + 6.0
+        while w < alto:
+            pts.append(P(r, w, v))
+            w += 6.0
+        pts += [P(r, alto, v), P(r, alto + 3.0, v)]
+        rieles.append(pts)
+    CURVAS.append((f"{nombre}@QS", rieles))
+    QUICKSTEPS.append((f"{nombre}@QS", 3, 3))
+    # al pie: modo Forward con control de gravedad y autorun
+    destino = a_juego(P(1.0, -0.4))                       # euc200: 7 m hacia la pared y 1,5 m más abajo
+    obj("ChangeMode_3DtoForward", f"<Collision_Height>20</Collision_Height><Collision_Width>{ancho + 8:g}</Collision_Width>"
+        "<GroundOffset>0</GroundOffset><IsCastShadow>false</IsCastShadow><Range>100</Range>"
+        f"{xyz('TargetDirection', destino)}<m_IsChangeCamera>false</m_IsChangeCamera><m_IsEnableFromBack>true</m_IsEnableFromBack>"
+        f"<m_IsEnableFromFront>true</m_IsEnableFromFront>{FORWARD_TORRE}", -6.0, 0.0, 1.0, q=q_yaw())
+    obj("AutorunStartSimpleCollision", f"<Collision_Height>27</Collision_Height><Collision_Width>{ancho + 6:g}</Collision_Width>"
+        "<GroundOffset>0</GroundOffset><IsCastShadow>false</IsCastShadow><Range>100</Range>"
+        f"<Speed>{vel:g}</Speed><Type>0</Type>", -3.0, 0.0, 1.0, q=q_yaw())
+    # anillos por la pared, 1,2 m por delante, cambiando de carril cada 3
+    k = 0
+    w = r + 4.0
+    while w < alto - 3.0:
+        obj("Ring", CAMPOS_RING, pos=P(r - 1.2, w, (0.0, 3.0, 0.0, -3.0)[(k // 3) % 4]))
+        w += 8.0
+        k += 1
+    # cámara desde abajo (euc200: ObjCameraParallel Pitch -60, Distance 4, volumen de 450 m)
+    yaw = (math.degrees(K.th) - 90 + 180) % 360 - 180
+    id_cam = obj("ObjCameraParallel", f"<Distance>{AJUSTES['TORRE_CAMARA_DISTANCIA']:g}</Distance><Ease_Time_Enter>0</Ease_Time_Enter>"
+                 "<Ease_Time_Leave>0</Ease_Time_Leave><Fovy>60</Fovy><GroundOffset>0</GroundOffset><IsCameraView>false</IsCameraView>"
+                 "<IsCastShadow>false</IsCastShadow><IsCollision>false</IsCollision><IsControllable>false</IsControllable>"
+                 f"<OffsetPitch>0</OffsetPitch><OffsetYaw>0</OffsetYaw><Pitch>{AJUSTES['TORRE_CAMARA_PITCH']:g}</Pitch><Range>100000</Range>"
+                 "<Target><SetObjectID>0</SetObjectID></Target><TargetOffset_Front>0</TargetOffset_Front><TargetOffset_Right>0</TargetOffset_Right>"
+                 "<TargetOffset_Up>0</TargetOffset_Up><TargetOffset_Vel>0</TargetOffset_Vel>"
+                 "<TargetPositionFix><x>0</x><y>0</y><z>0</z></TargetPositionFix><Target_Type>0</Target_Type>"
+                 f"<VelOffsetXYZ>0</VelOffsetXYZ><Yaw>{yaw:.1f}</Yaw><ZRot>0</ZRot>",
+                 pos=P(r - 4.0, alto / 2), q=(1.0, 0.0, 0.0, 0.0))
+    z0, z1 = r * 0.5, alto + 3.0
+    volumen_camara(id_cam, r + 1.0 - cam_fondo / 2, 0.0, (z0 + z1) / 2, cam_fondo + 1.0, ancho + 8, z1 - z0,
+                   entrar=0.8, salir=1.0, prioridad=prioridad_camara)
+    # E-Chasers (solo en paredes altas, como en euc200)
+    if echaser and alto >= 60 and AJUSTES["TORRE_ECHASER"] >= 0.5:
+        ARCHIVOS_ENEMIGOS_EXTRA.add("EnemyEChaser")
+        id_m = obj("EnemyEChaserManager", "<AirShipID><SetObjectID>0</SetObjectID></AirShipID><GroundOffset>0</GroundOffset>"
+                   "<IsCastShadow>false</IsCastShadow><Range>500</Range><m_AttackSpanTime>0.1</m_AttackSpanTime>"
+                   "<m_ChaserParam.m_UpVectorByPath>true</m_ChaserParam.m_UpVectorByPath>"
+                   "<m_ChaserParam.m_WavingVelocity>180</m_ChaserParam.m_WavingVelocity><m_FlyHeight>4</m_FlyHeight>"
+                   "<m_NumChasers>3</m_NumChasers><m_NumSubChasers>0</m_NumSubChasers>",
+                   pos=P(-2.0, 0.5), q=q_mul(q_yaw(), (0.0, 0.0, -0.707107, 0.707107)))   # euc200: al pie
+        for w_ev, evento in ((r + 14.0, 4), (alto - 12.0, 3)):           # 4: salen; 3: se van (euc200)
+            obj("EventCollision", f"<Collision_Height>26</Collision_Height><Collision_Length>10</Collision_Length>"
+                f"<Collision_Width>{ancho + 6:g}</Collision_Width><DefaultStatus>0</DefaultStatus><Durability>0</Durability>"
+                f"<Event0>{evento}</Event0><Event1>0</Event1><Event2>0</Event2><Event3>0</Event3><GroundOffset>0</GroundOffset>"
+                "<IsCastShadow>false</IsCastShadow><Range>10100</Range><Shape_Type>0</Shape_Type>"
+                f"<TargetList0><SetObjectID>{id_m}</SetObjectID></TargetList0><TargetList1 /><TargetList2 /><TargetList3 />"
+                "<Timer0>0</Timer0><Timer1>0</Timer1><Timer2>0</Timer2><Timer3>0</Timer3>"
+                "<Trigger><SetObjectID>0</SetObjectID></Trigger><TriggerType>0</TriggerType>",
+                pos=P(r - 1.5, w_ev), q=q_yaw())
+    if alto >= 60:                                        # euc200: AutorunStartCollision 60 m/s, 45 m antes de arriba
+        obj("AutorunStartCollision", f"<Collision_Height>{ancho + 6:g}</Collision_Height><Collision_Width>{ancho + 6:g}</Collision_Width>"
+            "<EaseTime>2</EaseTime><GroundOffset>0</GroundOffset><IsCastShadow>false</IsCastShadow>"
+            "<IsForceToGround>false</IsForceToGround><KeepTime>5</KeepTime><Range>100</Range>"
+            f"<Speed>{max(vel, 60.0):g}</Speed><ToPathEaseTime>0.5</ToPathEaseTime><Type>0</Type>",
+            pos=P(r - 1.5, alto - 40.0), q=q_arriba())
+    # arriba: aros que lanzan por encima del borde, fin del autorun y salida del modo Forward
+    arriba_g = 90.0 - AJUSTES["TORRE_ARO_INCLINACION"]
+    for v in (-2.7, 0.0, 2.7):
+        obj("RainbowRing", f"<FirstSpeed>{AJUSTES['TORRE_ARO_VELOCIDAD']:g}</FirstSpeed><GroundOffset>0</GroundOffset>"
+            "<IsCastShadow>false</IsCastShadow><IsChangeCameraWhenChangePath>false</IsChangeCameraWhenChangePath>"
+            "<IsChangePath>false</IsChangePath><IsHeadToVelocity>false</IsHeadToVelocity><IsTo3D>false</IsTo3D>"
+            "<KeepVelocityDistance>3</KeepVelocityDistance><OutOfControl>1</OutOfControl><Range>100</Range>",
+            pos=P(r - 1.5, alto - 1.5, v), q=q_lanzar(arriba_g))
+    obj("AutorunFinishSimpleCollision", f"<Collision_Height>{ancho + 4:g}</Collision_Height><Collision_Width>{ancho + 4:g}</Collision_Width>"
+        "<GroundOffset>0</GroundOffset><IsCastShadow>false</IsCastShadow><Range>100</Range>",
+        pos=P(r - 1.5, alto + 0.5), q=q_arriba())
+    cambio_modo("ChangeMode_3DtoForward", r + grosor + salida, salida=True, ancho=ancho + 10, alto=30, arriba=alto,
+                extra=FORWARD_TORRE)
+    # eje del recorrido por la pared (para los informes) y tiempo
+    guardado = (K.x, K.y, K.z)
+    bx, by, bz = P(r, 0)
+    w = r
+    while w <= alto:
+        K.x, K.y, K.z = bx, by, bz + w
+        registrar_eje(6.0)
+        w += 6.0
+    K.x, K.y, K.z = guardado
+    sumar_tiempo(alto / vel + 1.0, alto)
+    return alto
+
+
+def super_anillo(adelante, lado=0.0, arriba=1.0, pos=None):
+    """SuperRing (10 anillos; campos de ghz200): recompensa al final de las rutas alternativas (0.9.0)."""
+    return obj("SuperRing", "<GroundOffset>0</GroundOffset><IsCastShadow>true</IsCastShadow><Range>100</Range>",
+               adelante, lado, arriba, q=(1.0, 0.0, 0.0, 0.0), pos=pos)
+
+
+# ----------------------------------------------------------------------------------------------
+# 0.9.0: fondo no interactivo. Siluetas sin colisión en tres franjas de distancia (cerca 40-80 m, media 120-250 m,
+# lejos 300-600 m) a los dos lados del eje de cada sección y de algunos ramales, con presets en fondos.json.
+# Ninguna pieza queda a menos de FONDO_HOLGURA m en horizontal de un punto del eje (principal o ramal) a una altura
+# que la pieza ocupe: no tapan el recorrido ni la cámara 2D (que va a CAMARA_2D_DISTANCIA m).
+# ----------------------------------------------------------------------------------------------
+FRANJAS = {"cerca": (40.0, 80.0), "media": (120.0, 250.0), "lejos": (300.0, 600.0)}
+FONDO_PIEZAS = []      # (x, y, z_base, z_tope, radio, sección o ramal)
+
+
+def _pieza_fondo(tipo, mat, c, ancho, alto, rumbo, rng):
+    """Una silueta de FONDO con la base en c (x, y, z)."""
+    x, y, z = c
+    if tipo in ("edificio", "roca"):
+        FONDO.caja((x, y, z), (ancho, ancho * rng.uniform(0.6, 1.0), alto), rumbo + (rng.uniform(-0.4, 0.4) if tipo == "roca" else 0), mat)
+        if tipo == "edificio" and rng.random() < 0.5:     # remate más estrecho arriba
+            FONDO.caja((x, y, z + alto), (ancho * 0.5, ancho * 0.4, alto * 0.15), rumbo, mat)
+    elif tipo == "colina":
+        FONDO.caja((x, y, z), (ancho, ancho * 0.8, alto * 0.6), rumbo, mat)
+        FONDO.caja((x, y, z + alto * 0.6), (ancho * 0.6, ancho * 0.5, alto * 0.4), rumbo + 0.3, mat)
+    elif tipo in ("columna", "chimenea"):
+        FONDO.prisma((x, y, z), (x, y, z + alto), ancho / 2, mat, n=8)
+        if tipo == "chimenea":
+            FONDO.prisma((x, y, z + alto), (x, y, z + alto * 1.06), ancho * 0.62, mat, n=8)
+    elif tipo == "palmera":
+        FONDO.prisma((x, y, z), (x, y, z + alto), max(0.6, ancho * 0.06), mat, n=6)
+        FONDO.caja((x, y, z + alto), (ancho, ancho * 0.3, 1.0), rumbo, "ghz")
+        FONDO.caja((x, y, z + alto), (ancho * 0.3, ancho, 1.0), rumbo, "ghz")
+    elif tipo == "engranaje":
+        normal = (math.cos(rumbo), math.sin(rumbo), 0.0)
+        FONDO.disco((x, y, z + alto), ancho / 2, normal, mat, n=12, grosor=max(1.0, ancho * 0.08))
+    elif tipo == "cupula":
+        FONDO.prisma((x, y, z), (x, y, z + alto * 0.7), ancho / 2, mat, n=10)
+        FONDO.prisma((x, y, z + alto * 0.7), (x, y, z + alto), ancho * 0.32, mat, n=10)
+    elif tipo == "isla":                                  # islote bajo con un faro o una palmera
+        FONDO.caja((x, y, z), (ancho, ancho * 0.7, alto), rumbo, mat)
+        if rng.random() < 0.35:
+            FONDO.prisma((x, y, z + alto), (x, y, z + alto + ancho * 0.9), ancho * 0.08, "blanco", n=8)
+    elif tipo == "fragmento":                             # trozo flotante (la base es su altura)
+        FONDO.caja((x, y, z), (ancho, ancho * rng.uniform(0.4, 0.9), alto), rumbo + rng.uniform(0, math.pi), mat)
+    else:
+        raise ValueError(f"tipo de pieza de fondo desconocido: {tipo}")
+
+
+def construir_fondo(ruta_json):
+    """Coloca el fondo de cada sección (y de los ramales con preset) a partir de EJE / EJE_RAMAL ya construidos."""
+    import random
+    if AJUSTES["FONDO"] < 0.5 or not os.path.exists(ruta_json):
+        print("TEU_FONDO desactivado")
+        return 0
+    with open(ruta_json, encoding="utf-8") as f:
+        presets = json.load(f)
+    holgura = presets.get("holgura", 25.0)
+    densidad = max(0.1, AJUSTES["FONDO_DENSIDAD"])
+    todos = []                         # ejes densificados: un avance largo (p. ej. un tramo 2D) es un solo segmento
+    for eje, clave in ((EJE, 4), (EJE_RAMAL, 4)):
+        for a_, b_ in zip(eje, eje[1:]):
+            if a_[clave] != b_[clave]:
+                continue
+            n = max(1, int(math.dist(a_[:3], b_[:3]) // 8.0))
+            for k in range(n):
+                t = k / n
+                todos.append(tuple(a_[i] + (b_[i] - a_[i]) * t for i in range(3)))
+        todos += [(e[0], e[1], e[2]) for e in eje]
+    celda = 60.0
+    rejilla = {}
+    for q in todos:
+        rejilla.setdefault((int(q[0] // celda), int(q[1] // celda)), []).append(q)
+
+    def libre(x, y, zb, zt, radio, h, h_v):
+        alcance = radio + h
+        cx, cy = int(x // celda), int(y // celda)
+        n = int(alcance // celda) + 1
+        for dx in range(-n, n + 1):
+            for dy in range(-n, n + 1):
+                for q in rejilla.get((cx + dx, cy + dy), ()):
+                    if zb - h_v <= q[2] <= zt + h_v and math.hypot(q[0] - x, q[1] - y) < alcance:
+                        return False
+        return True
+
+    def recorrer(puntos, preset, clave, semilla):
+        colocadas = 0
+        rng = random.Random(semilla)
+        h = preset.get("holgura", holgura)
+        h_v = preset.get("holgura_v", 15.0)
+        largos = [0.0]
+        for a, b in zip(puntos, puntos[1:]):
+            largos.append(largos[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+        for franja, piezas in preset.items():
+            if franja not in FRANJAS and franja not in ("pegado",):
+                continue
+            d0, d1 = FRANJAS.get(franja, tuple(preset.get("pegado_distancia", (12.0, 30.0))))
+            for pieza in piezas:
+                cada = pieza["cada"] / densidad
+                s_k = rng.uniform(0, cada)
+                while s_k < largos[-1]:
+                    i = max(1, next((j for j, l in enumerate(largos) if l >= s_k), len(largos) - 1))
+                    a, b = puntos[i - 1], puntos[i]
+                    t = (s_k - largos[i - 1]) / max(1e-6, largos[i] - largos[i - 1])
+                    px, py, pz = (a[k] + (b[k] - a[k]) * t for k in range(3))
+                    rumbo = math.atan2(b[1] - a[1], b[0] - a[0])
+                    if abs(b[2] - a[2]) > math.hypot(b[0] - a[0], b[1] - a[1]):   # tramo vertical (subida por la
+                        s_k += cada                                                 # pared, planeo): sin fondo
+                        continue
+                    for lado in pieza.get("lados", (1, -1)):
+                        d = rng.uniform(d0, d1)
+                        ancho = rng.uniform(*pieza["ancho"])
+                        alto = rng.uniform(*pieza["alto"])
+                        x = px - lado * d * math.sin(rumbo)
+                        y = py + lado * d * math.cos(rumbo)
+                        zb = pz + rng.uniform(*pieza.get("base", (-40.0, -40.0)))
+                        zt = zb + alto
+                        mat = rng.choice(pieza["mats"])
+                        if not libre(x, y, zb, zt, ancho * 0.75, h, h_v):
+                            continue
+                        _pieza_fondo(pieza["tipo"], mat, (x, y, zb), ancho, alto, rumbo, rng)
+                        FONDO_PIEZAS.append((x, y, zb, zt, ancho * 0.75, clave))
+                        colocadas += 1
+                    s_k += cada * rng.uniform(0.7, 1.3)
+        return colocadas
+    total = 0
+    resumen = []
+    for i, (nombre, _, _) in enumerate(SECCIONES):
+        preset = presets.get("secciones", {}).get(str(i + 1))
+        if not preset:
+            continue
+        pts = [(e[0], e[1], e[2]) for e in EJE if e[4] == i]
+        if len(pts) < 2:
+            continue
+        n = recorrer(pts[::2] + [pts[-1]], preset, nombre, 1000 + i)
+        resumen.append(f"{i + 1}:{n}")
+        total += n
+    for nombre, preset in presets.get("ramales", {}).items():
+        pts = [(e[0], e[1], e[2]) for e in EJE_RAMAL if e[4] == nombre]
+        if len(pts) < 2:
+            continue
+        n = recorrer(pts, preset, nombre, sum(map(ord, nombre)))
+        resumen.append(f"{nombre}:{n}")
+        total += n
+    print(f"TEU_FONDO {total} piezas, {len(FONDO.f)} caras ({', '.join(resumen)})")
+    return total
+
+
+def comprobar_fondo(max_caras=60000):
+    """Avisa si el fondo pesa demasiado o si alguna pieza quedó cerca de un eje (no debería: construir_fondo las
+    descarta) o del lado de la cámara de un tramo 2D a menos de CAMARA_2D_DISTANCIA + 4 m."""
+    avisos = 0
+    if len(FONDO.f) > max_caras:
+        print(f"TEU_AVISO fondo con {len(FONDO.f)} caras (más de {max_caras})")
+        avisos += 1
+    lim_2d = AJUSTES["CAMARA_2D_DISTANCIA"] + 4.0
+    for x, y, zb, zt, radio, clave in FONDO_PIEZAS:
+        for cx, cy, cz, sec in CAMBIOS_2D:
+            if math.hypot(x - cx, y - cy) - radio < lim_2d and zb - 5 <= cz <= zt + 5:
+                print(f"TEU_AVISO fondo ({clave}) a menos de {lim_2d:g} m de un tramo 2D ({sec})")
+                avisos += 1
+                break
+    return avisos
+
+
 def gimmicks_activos():
     return AJUSTES["GIMMICKS_NUEVOS"] >= 0.5
 
@@ -1694,13 +2204,15 @@ def volumen_camara(id_cam, adelante, lado, arriba, largo, ancho, alto, entrar=1.
                adelante, lado, arriba, q=q_yaw())
 
 
-def camara_cenital_anillo(centro, hueco, z0, z1, prioridad=2):
+def camara_cenital_anillo(centro, hueco, z0, z1, prioridad=2, recortes=None):
     """Cámara cenital fija sobre un anillo alrededor de 'centro' (0.7.10), como la del riel de la torre del reloj de
     euc200 (ObjCameraParallel Pitch 85-89, Distance 4-5, Fovy 70, volúmenes Priority 1-2): su orientación no depende
     del rumbo de Sonic, así que no tiembla en las curvas del riel. Pitch y distancia en ajustes.conf (RIEL_CAMARA_*).
     Volumen: 8 cajas cuadradas de 2·hueco de lado alineadas con el rumbo, alrededor de un hueco cuadrado de ±hueco que
     deja libre el pozo central (y su cámara de planeo), entre las alturas z0 y z1 (Blender). La parte de arriba de la
-    pantalla mira hacia el rumbo del cursor."""
+    pantalla mira hacia el rumbo del cursor.
+    recortes (0.9.0): {(i, j): z_min} sube el suelo de esas cajas (i adelante, j izquierda, en -1/0/1) a z_min, para
+    no tapar la subida por la pared de la torre ni la carretera que llega a su pie."""
     yaw = (math.degrees(K.th) - 90 + 180) % 360 - 180
     id_cam = obj("ObjCameraParallel", f"<Distance>{AJUSTES['RIEL_CAMARA_DISTANCIA']:g}</Distance><Ease_Time_Enter>0</Ease_Time_Enter>"
                  "<Ease_Time_Leave>0</Ease_Time_Leave><Fovy>70</Fovy><GroundOffset>0</GroundOffset><IsCameraView>false</IsCameraView>"
@@ -1718,8 +2230,11 @@ def camara_cenital_anillo(centro, hueco, z0, z1, prioridad=2):
             if i == 0 and j == 0:
                 continue
             f, l = i * lado_caja, j * lado_caja                    # adelante / izquierda respecto al rumbo
-            pos = (centro[0] + f * c - l * s, centro[1] + f * s + l * c, (z0 + z1) / 2)
-            obj("ChangeVolumeCamera", f"<Collision_Height>{z1 - z0:g}</Collision_Height><Collision_Length>{lado_caja:g}</Collision_Length>"
+            zi = max(z0, (recortes or {}).get((i, j), z0))
+            if zi >= z1:
+                continue
+            pos = (centro[0] + f * c - l * s, centro[1] + f * s + l * c, (zi + z1) / 2)
+            obj("ChangeVolumeCamera", f"<Collision_Height>{z1 - zi:g}</Collision_Height><Collision_Length>{lado_caja:g}</Collision_Length>"
                 f"<Collision_Width>{lado_caja:g}</Collision_Width><DefaultStatus>0</DefaultStatus><Ease_Time_Enter>1.2</Ease_Time_Enter>"
                 "<Ease_Time_Leave>1</Ease_Time_Leave><GroundOffset>0</GroundOffset><IsCameraView>false</IsCameraView>"
                 "<IsCastShadow>false</IsCastShadow><IsEnableCollision>false</IsEnableCollision><LineType>0</LineType><PositionList />"

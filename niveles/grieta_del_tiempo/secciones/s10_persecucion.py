@@ -1,4 +1,4 @@
-# 9. Persecución desincronizada: tejados de Rooftop Run que colapsan como Sky Sanctuary (~20 s)
+# 10. Persecución desincronizada: tejados de Rooftop Run que colapsan como Sky Sanctuary (~20 s)
 from base import *  # noqa: F401,F403
 
 
@@ -54,8 +54,9 @@ def calle_spagonia(inicio, hasta_subida):
     saca por el hueco; en el aire se avanza hasta el tejado siguiente."""
     guardado = (K.x, K.y, K.z, K.th, K.pend)
     K.x, K.y, K.z, K.th = inicio
+    RAMALES_POR_RESORTE.add("s10_calle")                                      # vuelve con los dos resortes
     try:
-        with ramal("s9_calle", -10.0, 0.0, -CALLE_BAJADA):
+        with ramal("s10_calle", -10.0, 0.0, -CALLE_BAJADA):
             largo = 10.0 + hasta_subida + 7.0 + 8.0
             t = carretera(largo, ancho=12, mat="euc", muros=2.5, mat_muro="cte")
             anillos(14, hasta_subida - 4, cada=4, tramo=t)
@@ -67,6 +68,8 @@ def calle_spagonia(inicio, hasta_subida):
                     tubo((0, 5.4, 0), (0, 5.4, 4.5), 0.15, "cte", n=6)
                     visual(0, 0, 8.0, (0.3, 11.0, 0.05), "cte")
             x_sub = 10.0 + hasta_subida                                       # inicio del hueco de subida
+            with en(t, x_sub - 14.0):
+                super_anillo(0, 0, 1.2)                                       # 0.9.0: premio de la ruta lenta
             with en(t, x_sub - 7.0):
                 resorte_vertical(0, 0, 0, velocidad=AJUSTES["CALLE_RESORTE"], mantener=4)
             # repisa bajo el hueco (tope a media altura) con el segundo resorte
@@ -79,12 +82,12 @@ def calle_spagonia(inicio, hasta_subida):
 
 
 def construir():
-    seccion("9 Persecución desincronizada")
+    seccion("10 Persecución desincronizada")
     carretera(20, ancho=14, mat="euc")
     tejados(5, calle=(1, 3))                  # 0.8.3: bajo los huecos de los tejados 1 a 3, la calle (ruta lenta)
     decorado(-40, 25, -15, (30, 8, 6), "ssh")                                 # el mar a la altura de los tejados
     carretera(10, ancho=14, mat="euc", muros=0)
-    riel("s9_riel", 90, 8, plataforma_final=60, mat="euc")                     # tejado largo y sin paneles para frenar
+    riel("s10_riel", 90, 8, plataforma_final=60, mat="euc")                     # tejado largo y sin paneles para frenar
     # hueco de 24 m que solo se cruza con el light speed dash (nuevo en 0.7.4): anillos desde 6 m antes del borde
     anillos(-6, 26, arriba=1.2, dash=True)                                     # a LIGHT_DASH_SEPARACION (0.7.10)
     suelo_muerte(0, 24, ancho=40, profundidad=18)
@@ -171,7 +174,7 @@ def construir():
         dash_panel(0)
     anillos(3, 7, cada=2.0, tramo=t)
     carretera(10, ancho=14, mat="euc", muros=0)
-    t = riel("s9_riel_b", 110, 10, plataforma_final=50, mat="ssz")
+    t = riel("s10_riel_b", 110, 10, plataforma_final=50, mat="ssz")
     anillos(10, 40, cada=5, tramo=t)
     tejados(3, primero=9, enemigos=True)                                      # los últimos tejados antes del jardín
     carretera(30, ancho=14, mat="euc")

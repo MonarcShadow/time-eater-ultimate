@@ -1,4 +1,4 @@
-# 12. Caída de las 9 eras: pozo con forma de reloj de 9 horas (~20 s de planeo desde la 0.7.2)
+# 13. Caída de las 9 eras: pozo con forma de reloj de 9 horas (~20 s de planeo desde la 0.7.2)
 # La entrada es un agujero en el suelo: una explanada (anillo) rodea la boca del pozo, y un ChangeDiveBegin
 # horizontal en la boca activa el planeo (parámetros copiados de Chemical Plant / Speed Highway).
 from base import *  # noqa: F401,F403
@@ -16,7 +16,7 @@ SALIDA = {}
 
 
 def construir():
-    seccion("12 Caída de las 9 eras")
+    seccion("13 Caída de las 9 eras")
     rumbo = math.degrees(K.th)
     if abs((rumbo - RUMBO_CONFIRMADO + 180) % 360 - 180) > 0.5:
         print(f"TEU_AVISO el pozo final llega con rumbo {rumbo:.1f}° (confirmado con {RUMBO_CONFIRMADO}°): revisar la cámara")

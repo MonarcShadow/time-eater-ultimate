@@ -146,7 +146,8 @@ if (-not $tags) { throw "HavokConverter.ini no tiene property_tags (vuelve a eje
 # Tag propio: agua para correr encima con el boost, copiada de sea02 en ssh200.phy.hkx: material (1260399450) 2 +
 # swa_col_player (2088238466) 10 (confirmada en la 0.7.5). Descartadas: sea01 (12 + 5) mata; inside02 (14 + 23) se
 # atraviesa (agua para nadar dentro): su tag sería '1260399450 14 0 2088238466 23 0'.
-$tags = $tags.TrimEnd('"') + 'AGUAHONDA|Agua de Seaside Hill sea02 (profunda)|1260399450 2 0 2088238466 10 0 |"'
+$tags = $tags.TrimEnd('"') + 'AGUAHONDA|Agua de Seaside Hill sea02 (profunda)|1260399450 2 0 2088238466 10 0 |' +
+    'AGUAPASO|Agua de Seaside Hill inside02 (se entra sin morir; mar de la sección 4, 0.9.0)|1260399450 14 0 2088238466 23 0 |"'
 $r = Invoke-ConversorGui "HavokConverter.exe" "HavokConverter.ini" ([ordered]@{
     model_source_paths = (ConvertTo-RutaQt "$salidaBl\teu_camino_col.fbx"); output_file = (ConvertTo-RutaQt $hkx); mode = 0
     position_x = 0; position_y = 0; position_z = 0; scale_x = 100; scale_y = 100; scale_z = 100
@@ -161,6 +162,18 @@ Extraer (Join-Path $orig "#$slot.ar.00") $extOrigHash
 $hash = Join-Path $build "hash_$slot"
 New-Item -ItemType Directory -Force -Path $hash | Out-Null
 foreach ($f in $cfg.archivos_base) { Copy-Item -LiteralPath (Join-Path $extOrigHash $f) $hash }
+# 0.9.0: FONDO_NIEBLA_LEJOS (ajustes.conf) > 0 acerca la niebla del escenario (bpc: 5000 m) para fundir el fondo lejano
+$sceneFx = Join-Path $hash "SceneEffect.prm.xml"
+if ((Test-Path -LiteralPath $ajustes) -and (Test-Path -LiteralPath $sceneFx)) {
+    $mN = [regex]::Match([IO.File]::ReadAllText($ajustes), '(?m)^\s*FONDO_NIEBLA_LEJOS\s*=\s*([0-9.]+)')
+    if ($mN.Success -and [double]$mN.Groups[1].Value -gt 0) {
+        $fx = [IO.File]::ReadAllText($sceneFx)
+        $fx = [regex]::Replace($fx, '(<Fog>\s*<Param>(?:(?!</Param>).)*?<ms_FarNearScale\.x>)[^<]*(</ms_FarNearScale\.x>)',
+            "`${1}$($mN.Groups[1].Value)`${2}", 'Singleline')
+        [IO.File]::WriteAllText($sceneFx, $fx, (New-Object Text.UTF8Encoding $false))
+        Write-Host "  niebla: lejos a $($mN.Groups[1].Value) m"
+    }
+}
 Get-ChildItem -LiteralPath (Join-Path $dirNivel "escenario_$slot") -File | ForEach-Object { Copy-Item -LiteralPath $_.FullName $hash }
 # XML generados por el script del nivel (set data, Stage.stg.xml…): reemplazan a los fijos
 $generados = Join-Path $salidaBl "escenario"

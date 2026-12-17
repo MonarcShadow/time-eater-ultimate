@@ -1,4 +1,4 @@
-# 4. Autopista entre nubes (nueva en 0.7.0): carretera nocturna de Speed Highway flotando sobre las nubes de
+# 5. Autopista entre nubes (nueva en 0.7.0): carretera nocturna de Speed Highway flotando sobre las nubes de
 # Sky Sanctuary, con Spinners, nubes que rebotan hacia anillos, un riel y letreros en 2D (~25 s)
 from base import *  # noqa: F401,F403
 
@@ -32,8 +32,13 @@ def ruta_alta(t_recta, t_curva, lado=-6.0, alto=12.0):
         return alto + (0.5 - alto) * suave((s - 115.0) / 35.0)
     pts = puntos_tramo(t_recta, 8.0, t_recta.largo, lado, perfil_recta)
     pts += puntos_tramo(t_curva, 0.0, 150.0, lado, perfil_curva)[1:]
-    riel_grind("s4_ruta_alta@GR", pts)
-    registrar_ramal("s4_ruta_alta", pts)
+    riel_grind("s5_ruta_alta@GR", pts)
+    registrar_ramal("s5_ruta_alta", pts)
+    for s in (0.0, 2.5, 5.0):                             # 0.9.0: anillos guía hacia el principio del riel
+        with en(t_recta, s):
+            obj("Ring", CAMPOS_RING, 0, lado, 0.8)
+    medio = pts[len(pts) // 2]
+    super_anillo(0, pos=(medio[0], medio[1], medio[2] + 1.4))       # premio sobre el tramo alto
     rumbo = math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
     grind_dash(tuple(a + (b - a) * 0.4 for a, b in zip(pts[0], pts[1])), giro=rumbo - K.th)
     for k, p in enumerate(pts[12:-10:2]):                 # anillos sobre el tramo alto
@@ -41,7 +46,7 @@ def ruta_alta(t_recta, t_curva, lado=-6.0, alto=12.0):
 
 
 def construir():
-    seccion("4 Autopista entre nubes")
+    seccion("5 Autopista entre nubes")
     costura(18)
     ritmo("rapido")
     t = carretera(60, ancho=18, mat="sph", muros=1.0)
@@ -74,10 +79,10 @@ def construir():
     t = carretera(30, ancho=16, mat="sph")
     # riel de la autopista: baja 10 m sobre las nubes
     # 66 m: margen sin huecos antes del cambio a 2D. Loop vertical de radio 8 a mitad del riel (nuevo en 0.7.7)
-    t = riel("s4_riel", 120, 10, plataforma_final=66, mat="ssz", vuelta=8, desplazamiento=4)
+    t = riel("s5_riel", 120, 10, plataforma_final=66, mat="ssz", vuelta=8, desplazamiento=4)
     anillos(5, 30, cada=5, tramo=t)
     # letreros en 2D
-    t = tramo_2d("s4_2d", (0, 1.5, 3.0, 1.5, 0, 1.5, 0), mats=("sph", "ssz"), mat_salida="ssz", enemigos="sph")
+    t = tramo_2d("s5_2d", (0, 1.5, 3.0, 1.5, 0, 1.5, 0), mats=("sph", "ssz"), mat_salida="ssz", enemigos="sph")
     t = carretera(150, ancho=16, mat="ssz", muros=0.8)
     for s, zona, lado in ((50, "ssz", 4), (100, "sph", -4)):
         with en(t, s):

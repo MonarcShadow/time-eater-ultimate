@@ -1,10 +1,10 @@
-# 6. Tanque en la playa (nueva en 0.7.0): ruinas de Seaside Hill con un tanque químico hundido de Chemical Plant.
+# 7. Tanque en la playa (nueva en 0.7.0): ruinas de Seaside Hill con un tanque químico hundido de Chemical Plant.
 # En la fase 2 el tanque se llenará de agua (tramo bajo el agua con burbujas de aire). (~25 s)
 from base import *  # noqa: F401,F403
 
 
 def construir():
-    seccion("6 Tanque en la playa")
+    seccion("7 Tanque en la playa")
     costura(16)
     t = carretera(120, ancho=16, giro_grados=30, mat="ssh", muros=0.6, muro_der=3.0)   # curva a la izquierda
     for s in range(0, 121, 30):
@@ -37,4 +37,4 @@ def construir():
     t = carretera(60, ancho=14, mat="ssh")
     with en(t, 6):                                    # fuera del margen del cambio a 2D (a 48 m)
         enemigo("ssh", 0, -3)
-    tramo_2d("s6_2d", (0, 1.5, 0, 1.5, 3.0, 1.5), mats=("cpz", "ssh"), tubos="cpz", mat_salida="ssh", enemigos="cpz")
+    tramo_2d("s7_2d", (0, 1.5, 0, 1.5, 3.0, 1.5), mats=("cpz", "ssh"), tubos="cpz", mat_salida="ssh", enemigos="cpz")

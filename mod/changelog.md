@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.0
+Grieta del Tiempo (ahora con 15 secciones: hay una nueva entre la 3 y la autopista, y de la 4 en adelante todas suben un número):
+- **Sección 4 nueva, Mar abierto:** unos 1,5 km corriendo sobre el mar de Seaside Hill (~30 s), de islote en islote, con filas de anillos para recargar el boost, paneles en los islotes y algún DashRing.
+  - **Si te frenas y te hundes,** bajas a un fondo marino a 36 m, con ruinas hundidas y burbujas de aire.
+  - **Para salir,** antes de cada islote hay una escalera de ruinas con resortes y una rampa que sale del agua.
+  - **Checkpoint** en el islote del medio.
+- **Subidas corriendo por la pared, como la torre del reloj de Rooftop Run:** al pie, modo Forward con control de gravedad y velocidad automática; por la pared, 3 carriles de quickstep; arriba, aros que te lanzan por encima del borde.
+  - **Sección 12 (Dentro del reloj):** antes del pozo se sube 160 m por la cara de la torre, perseguido por E-Chasers. Desde arriba siguen el planeo y el riel secreto, que ahora pasa más lejos de la pared.
+  - **Sección 6 (ruta de la pared):** usa la misma receta en lugar del cuarto de tubo en modo dash.
+- **Rieles:** ningún riel empieza ni acaba metido en el suelo o en una pared.
+  - Los de la autopista y los tejados empezaban 6 m encima de la carretera: ahora empiezan justo después.
+  - El riel secreto de las azoteas acaba sobre el escalón, no dentro.
+- **Rutas alternativas:** anillos guía a la entrada de la ruta alta y de la pared, y un SuperRing (10 anillos) al final de cada ruta alternativa y secreta.
+- **Zonas 3D más largas:**
+  - sección 8: azoteas con tres saltos;
+  - sección 9: avenida en llamas;
+  - sección 14: tuberías desteñidas;
+  - sección 15: fragmentos flotantes.
+- **Fondo del escenario:** siluetas sin colisión a 40–600 m del recorrido, con las texturas de cada zona: colinas y palmeras, edificios de City Escape, acantilados, islotes con faro, rascacielos sobre las nubes, chimeneas y engranajes, ruinas en llamas, tejados de Spagonia, cúpulas, fragmentos desteñidos. La calle de Spagonia tiene fachadas.
+- **Ajustes nuevos** en `ajustes.conf`:
+  - torre: `TORRE_ALTO_S12` (0 quita la subida), `TORRE_AUTORUN`, `TORRE_ARO_VELOCIDAD`, `TORRE_ARO_INCLINACION`, `TORRE_ECHASER`, `TORRE_CAMARA_PITCH` y `TORRE_CAMARA_DISTANCIA`;
+  - mar: `MAR_LARGO`, `MAR_PROFUNDIDAD`, `MAR_RESORTE`, `MAR_AGUA_PASO` y `MAR_BURBUJAS`;
+  - fondo: `FONDO`, `FONDO_DENSIDAD` y `FONDO_NIEBLA_LEJOS`.
+  - `INICIO_SECCION` usa la numeración nueva: 4 es el mar y 12 la torre.
+
 ## 0.8.2
 Grieta del Tiempo:
 - **Cámara del loop:** ahora está en el centro del loop (a media altura y a mitad del largo), medio camino por fuera del borde derecho, y gira mirando a Sonic (`LOOP_CAMARA_MODO = 2`).

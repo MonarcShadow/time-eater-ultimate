@@ -1,4 +1,4 @@
-# "Grieta del Tiempo" — caja gris de 14 secciones (diseño: niveles/acto2/diseno.md).
+# "Grieta del Tiempo" — caja gris de 15 secciones (14 hasta la 0.8.2) (diseño: niveles/acto2/diseno.md).
 # Construye en Blender el recorrido sección a sección (secciones/sNN_*.py, con las herramientas de base.py),
 # coloca los objetos y escribe set data, Stage.stg.xml, splines y FBX.
 #   blender --background --factory-startup --python niveles/grieta_del_tiempo/generar.py -- <carpeta_nivel> <salida>
@@ -38,14 +38,15 @@ base.crear_materiales(salida)
 # ==============================================================================================
 # EL RECORRIDO: las secciones en orden
 # ==============================================================================================
-SECCIONES = ["s01_colina", "s02_calle", "s03_mar", "s04_autopista", "s05_fabrica", "s06_tanque", "s07_rascacielos",
-             "s08_crisis", "s09_persecucion", "s10_jardin", "s11_reloj", "s12_caida", "s13_eco", "s14_blanco"]
+SECCIONES = ["s01_colina", "s02_calle", "s03_mar", "s04_mar_abierto", "s05_autopista", "s06_fabrica", "s07_tanque",
+             "s08_rascacielos", "s09_crisis", "s10_persecucion", "s11_jardin", "s12_reloj", "s13_caida", "s14_eco",
+             "s15_blanco"]
 # Salida original del nivel: principio de la sección 1 (juego: x 2, y 0.1, z 0, Yaw 90). Copia en salida_original.txt.
 INICIO_ORIGINAL = K.frame(2, 0, 0.1)
 base.cambio_bgm(8)          # experimento 0.7.2: que la música suene desde la primera carga (ver base.cambio_bgm)
 for nombre in SECCIONES:
     importlib.import_module("secciones." + nombre).construir()
-FINAL = importlib.import_module("secciones.s14_blanco").FINAL[0]
+FINAL = importlib.import_module("secciones.s15_blanco").FINAL[0]
 
 # Salida de prueba (ajustes.conf: INICIO_SECCION): aparecer en el checkpoint de una sección para no jugar todo el nivel
 n_inicio = int(base.AJUSTES["INICIO_SECCION"])
@@ -66,6 +67,9 @@ base.informe_tiempo()
 base.comprobar_solapes()
 base.comprobar_margen_2d()
 base.comprobar_ramales()
+base.comprobar_rieles()
+base.construir_fondo(os.path.join(aqui, "fondos.json"))
+base.comprobar_fondo()
 faltan = [a for a in base.archivos_enemigos() if a not in cfg.get("enemigos", [])]
 if faltan:
     print(f"TEU_AVISO faltan en nivel.json 'enemigos': {', '.join(faltan)}")
@@ -82,13 +86,13 @@ def coleccion(nombre):
 col_nivel, col_col, col_spl, col_ref = coleccion("Nivel"), coleccion("Colision"), coleccion("Splines"), coleccion("Referencias")
 ob_solido = SOLIDO.objeto("teu_camino", col_nivel)
 ob_rieles = SOLO_VISUAL.objeto("teu_rieles", col_nivel)
+ob_fondo = base.FONDO.objeto("teu_fondo", col_nivel) if base.FONDO.f else None      # 0.9.0: fondo sin colisión
 ob_col = SOLIDO.objeto("teu_camino_col@ROCK", col_col)
 ob_muerte = MUERTE.objeto("teu_muerte_col@DEAD", col_col)
 ob_dano = DANO.objeto("teu_lava_col@DAMAGE", col_col)
 ob_invisible = INVISIBLE.objeto("teu_invisible_col@ROCK", col_col)   # paredes invisibles (0.7.16)
-# agua para correr encima (tags propios que añade construir_nivel.ps1; ver base.AGUA)
-obs_agua = [base.AGUA[v].objeto(f"teu_agua_{v.lower()}_col@{tag}", col_col)
-            for v, tag in base.TAGS_AGUA.items() if base.AGUA[v].f]
+# agua (tags propios que añade construir_nivel.ps1; ver base.TAGS_AGUA): un objeto por cuerpo de agua (0.9.0)
+obs_agua = [m.objeto(f"teu_agua_{i:02d}_col@{tag}", col_col) for i, (m, tag) in enumerate(base.AGUA_CUERPOS) if m.f]
 ref = Malla()
 ref.caja(INICIO, (0.5, 0.5, 1.0), 0, "gris")
 r = ref.objeto("REF_Sonic", col_ref)
@@ -123,7 +127,7 @@ def exportar_fbx(objs, ruta):
                              add_leaf_bones=False, object_types={"MESH"}, path_mode="COPY", embed_textures=False)
 
 
-exportar_fbx([ob_solido, ob_rieles], os.path.join(salida, "teu_camino.fbx"))
+exportar_fbx([ob_solido, ob_rieles] + ([ob_fondo] if ob_fondo else []), os.path.join(salida, "teu_camino.fbx"))
 exportar_fbx([ob_col, ob_muerte, ob_dano] + obs_agua, os.path.join(salida, "teu_camino_col.fbx"))
 
 herr = os.environ.get("TEU_HERRAMIENTAS") or os.path.join(carpeta_nivel, "..", "..", "herramientas")
@@ -154,12 +158,13 @@ MARGEN = 1000
 mundo_min = [min(p[i] for p in pts_j) - MARGEN for i in range(3)]
 mundo_max = [max(p[i] for p in pts_j) + MARGEN for i in range(3)]
 mundo_min[1] = min(mundo_min[1], dead - 200)
+# 0.9.0: QUICKSTEPS admite (nombre, carriles, separación); por defecto 3 carriles a 4 m
 quicksteps = "".join(f"""
     <SingleForward>
-      <Name>{n}</Name>
-      <PathNum>3</PathNum>
-      <Space>4</Space>
-    </SingleForward>""" for n in QUICKSTEPS)
+      <Name>{q if isinstance(q, str) else q[0]}</Name>
+      <PathNum>{3 if isinstance(q, str) else q[1]}</PathNum>
+      <Space>{4 if isinstance(q, str) else q[2]}</Space>
+    </SingleForward>""" for q in QUICKSTEPS)
 # splines guía de las tirolinas: el Pulley las usa con PathID = ID (como GuidePath001..005 en ssz200)
 quicksteps += "".join(f"""
     <Guide>

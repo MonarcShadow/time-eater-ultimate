@@ -45,6 +45,8 @@ def cueva_secreta(inicio, destino, rumbo_destino):
             anillos(2, 28, cada=3, arriba=0.8)
             K.avanzar(30)
             t2 = carretera(10, ancho=10, mat="ssh", mat_muro="ssz", muros=3.0)
+            with en(t2, 5):
+                super_anillo(0, 0, 1.2)                                  # 0.9.0: premio de la ruta secreta
             # salida al aire libre, sin muros: termina sobre el aterrizaje de la rampa
             t3 = carretera_hacia(destino, rumbo_destino, ancho=10, mat="ssh", muros=0, tangente_fin=10.0)
             anillos_en(t3, 6, t3.largo - 8, 5)

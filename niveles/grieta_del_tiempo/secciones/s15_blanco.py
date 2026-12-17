@@ -1,16 +1,26 @@
-# 14. Blanco: White Space, todo desteñido; meta frente al ojo del Time Eater (~15 s)
+# 15. Blanco: White Space, todo desteñido; meta frente al ojo del Time Eater (~15 s)
 from base import *  # noqa: F401,F403
 
 FINAL = [None]
 
 
 def construir():
-    seccion("14 Blanco")
+    seccion("15 Blanco")
     # fragmentos en 2D (nuevo en 0.7.0): trozos blancos de las zonas flotando en el vacío
     t = carretera(40, ancho=16, mat="blanco", muros=0.4)
     with en(t, 10):
         arco_costura(16)
-    tramo_2d("s14_2d", (0, 1.5, 3.0, 1.5, 3.0, 4.5, 3.0, 1.5, 0), mats=("blanco", "gris"), mat_salida="blanco", enemigos="euc")
+    tramo_2d("s15_2d", (0, 1.5, 3.0, 1.5, 3.0, 4.5, 3.0, 1.5, 0), mats=("blanco", "gris"), mat_salida="blanco", enemigos="euc")
+    # 0.9.0 (zona 3D más larga): fragmentos flotantes de las 9 zonas a los lados de una curva en S, antes de la avenida
+    for k, giro in enumerate((20, -20)):
+        t = carretera(120, ancho=18, giro_grados=giro, mat="blanco", muros=0.4)
+        for i in range(5):
+            with en(t, 12 + i * 22):
+                zona = ZONAS[(i + 4 * k) % len(ZONAS)]
+                decorado(0, 15 if i % 2 else -15, 3 + (i % 3) * 2, (5, 5, 4), zona if i < 2 else "blanco", 20 * i)
+        with en(t, 60):
+            enemigo("euc", 0, 3 if k else -3)
+        anillos(10, 110, cada=6, tramo=t)
     # avenida blanca (nuevo en 0.7.0): las 9 zonas desteñidas a los lados y paneles para el último sprint
     ritmo("rapido")
     t = carretera(220, ancho=22, mat="blanco", muros=0.4)
@@ -37,7 +47,7 @@ def construir():
         lado = -22 if i % 2 else 22
         decorado(-85 + i * 9, lado, 2 + (i % 3) * 3, (5, 5, 5), "blanco", 25 * i)
         tubo((-82 + i * 9, -lado * 1.3, -4), (-82 + i * 9, -lado * 1.3, 6 + (i % 4) * 4), 1.5, "blanco", n=8)
-    riel_grind("s14_aguja@GR", [K.frame(-80, -6, 0.35), K.frame(-38, -6, 0.35)])  # la aguja del reloj
+    riel_grind("s15_aguja@GR", [K.frame(-80, -6, 0.35), K.frame(-38, -6, 0.35)])  # la aguja del reloj
     tubo((-38, -6, 0.1), (-34, -6, 0.1), 0.5, "costura", solido=False, n=6)   # punta de la aguja
     anillos(-80, -45, cada=5, lado=5)
     aro_impulso(-38, 5)                                                       # DashRing (orientación confirmada en 0.6.0)

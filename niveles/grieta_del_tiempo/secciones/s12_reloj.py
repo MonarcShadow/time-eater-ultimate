@@ -1,11 +1,45 @@
-# 11. Dentro del reloj (nueva en 0.7.0): la torre del reloj de Rooftop Run por dentro, con un primer planeo más
+# 12. Dentro del reloj (nueva en 0.7.0): la torre del reloj de Rooftop Run por dentro, con un primer planeo más
 # corto que el final y en otra dirección (sirve para comprobar el giro de la cámara de planeo). (~15 s)
+# 0.9.0: antes del pozo se sube corriendo por la pared exterior de la torre, como en Rooftop Run (TORRE_ALTO_S12 m,
+# subida_torre de base.py); el pozo y el riel secreto bajan desde arriba.
 from base import *  # noqa: F401,F403
 
 # Giro de la cámara de este planeo, en grados (vista desde arriba): se ajusta en ajustes.conf (GIRO_CAMARA_RELOJ).
 # Con 135 (0.7.1, Yaw −75) la salida quedaba casi 180° detrás; 0.7.2 probó 315 (Yaw 105) y el usuario, con 180,
 # lo ve "casi ideal".
 GIRO_CAMARA_RELOJ = AJUSTES["GIRO_CAMARA_RELOJ"]
+
+
+def torre_exterior(centro, z_pie, ang_entrada, ancho_pared):
+    """Cuerpo de la torre (0.9.0): anillo sólido de r 19-22 m desde el pie hasta debajo de la explanada, abierto en el
+    lado de la entrada, donde está la pared plana de la subida. Relojes (solo visuales) en los otros tres lados."""
+    z_top = centro[2] - 2.0
+    hueco = math.atan2(ancho_pared / 2, 22.0)
+    n = 34
+    for k in range(n):
+        a0 = ang_entrada + hueco + (2 * math.pi - 2 * hueco) * k / n
+        a1 = ang_entrada + hueco + (2 * math.pi - 2 * hueco) * (k + 1) / n
+
+        def pt(r, a, z):
+            return (centro[0] + r * math.cos(a), centro[1] + r * math.sin(a), z)
+        am = (a0 + a1) / 2
+        fuera = pt(30.0, am, (z_pie + z_top) / 2)
+        dentro = centro[0], centro[1], (z_pie + z_top) / 2
+        SOLIDO.cara([pt(22, a0, z_pie - 2), pt(22, a1, z_pie - 2), pt(22, a1, z_top), pt(22, a0, z_top)], "euc", hacia=fuera,
+                    variante="pared")
+        SOLIDO.cara([pt(19, a0, z_pie - 2), pt(19, a1, z_pie - 2), pt(19, a1, z_top), pt(19, a0, z_top)], "euc", hacia=dentro,
+                    variante="pared")
+    for da in (math.pi / 2, math.pi, -math.pi / 2):                     # relojes en las otras tres caras
+        a = ang_entrada + da
+        normal = (math.cos(a), math.sin(a), 0.0)
+        c = (centro[0] + 22.4 * normal[0], centro[1] + 22.4 * normal[1], z_top - 16)
+        SOLO_VISUAL.disco(c, 8.0, normal, "blanco", n=20, grosor=0.4)
+        SOLO_VISUAL.disco((c[0] + 0.3 * normal[0], c[1] + 0.3 * normal[1], c[2]), 1.0, normal, "sph", n=8, grosor=0.4)
+        for largo, ang_m in ((6.0, 0.0), (4.0, 2.1)):                   # agujas
+            d = (-math.sin(a) * math.sin(ang_m), math.cos(a) * math.sin(ang_m), math.cos(ang_m))
+            SOLO_VISUAL.prisma((c[0] + 0.5 * normal[0], c[1] + 0.5 * normal[1], c[2]),
+                               (c[0] + 0.5 * normal[0] + largo * d[0], c[1] + 0.5 * normal[1] + largo * d[1], c[2] + largo * d[2]),
+                               0.25, "sph", n=4)
 
 
 def riel_secreto(centro, fondo_z, radio=24.0, paso=4.0):
@@ -44,7 +78,7 @@ def riel_secreto(centro, fondo_z, radio=24.0, paso=4.0):
         a = th + (math.pi / 4) * (1 - u) ** 2
         r = radio + 8 * u * u
         plano.append((centro[0] + r * math.cos(a), centro[1] + r * math.sin(a)))
-    for r in (36.0, 41.0, 46.0):                         # recta final sobre la carretera de salida
+    for r in (radio + 12, radio + 17, radio + 22):       # recta final sobre la carretera de salida
         plano.append((centro[0] + r * math.cos(th), centro[1] + r * math.sin(th)))
     largos = [0.0]
     for p, q in zip(plano, plano[1:]):
@@ -52,18 +86,22 @@ def riel_secreto(centro, fondo_z, radio=24.0, paso=4.0):
     z0, z1 = centro[2] + alto, fondo_z + 0.35
     puntos = [(x, y, z0 + (z1 - z0) * s / largos[-1]) for (x, y), s in zip(plano, largos)]
     puntos[-1] = (puntos[-1][0], puntos[-1][1], z1)
-    riel_grind("s11_riel_secreto@GR", puntos)
+    riel_grind("s12_riel_secreto@GR", puntos)
     grind_dash(tuple(a + (b - a) * 0.3 for a, b in zip(puntos[0], puntos[1])), giro=a0 - th)   # sale hacia fuera (a0)
     # cámara cenital fija como la del riel de la torre de euc200 (0.7.10): la de detrás temblaba en la espiral. Desde
     # debajo de la explanada hasta 6 m sobre el fondo (el túnel de salida queda con la cámara normal), fuera del pozo.
-    camara_cenital_anillo(centro, 15.0, fondo_z + 6.0, centro[2] - 2.5)
+    camara_cenital_anillo(centro, 15.0, fondo_z + 6.0, centro[2] - 2.5, recortes=RECORTES_CENITAL)
     # engranaje decorativo en el borde de la explanada, delante del inicio del riel
     SOLO_VISUAL.disco((centro[0] + 22.5 * math.cos(a0 + 0.12), centro[1] + 22.5 * math.sin(a0 + 0.12), centro[2] + 3.0),
                       3.0, (math.cos(a0 + 0.12 + math.pi / 2), math.sin(a0 + 0.12 + math.pi / 2), 0.0), "euc", n=10, grosor=0.6)
 
 
+RECORTES_CENITAL = {}
+ALTO_TORRE = AJUSTES["TORRE_ALTO_S12"]
+
+
 def construir():
-    seccion("11 Dentro del reloj")
+    seccion("12 Dentro del reloj")
     costura(16)
     t = carretera(120, ancho=16, giro_grados=70, mat="euc", muros=1.0, muro_der=3.0)    # curva larga a la izquierda
     for s in (30, 90):
@@ -78,7 +116,22 @@ def construir():
     # el pozo: una explanada alrededor de la boca, 8 ruedas dentadas como paredes y un túnel de salida abajo
     # 195 m: ~10 s de planeo (antes 60 m, ~3 s: la cámara pasaba casi todo el planeo en su transición de 2 s)
     R_BOCA, R_EXPL, PROF = 11.0, 22.0, 195
-    centro = K.frame(R_EXPL, 0, 0)
+    radio_riel = 24.0
+    if ALTO_TORRE > 0:
+        # 0.9.0: explanada al pie, checkpoint y subida por la pared exterior (cara plana a R_EXPL del centro)
+        t = carretera(18, ancho=16, mat="euc", muros=1.0)
+        with en(t, 6):
+            punto_control(0)
+        anillos(8, 16, cada=2, tramo=t)
+        R_PIE, ANCHO_PARED = 6.0, 12.0
+        subida_torre("s12_torre", ALTO_TORRE, ancho=ANCHO_PARED, mat="euc", radio=R_PIE)
+        centro = K.frame(R_PIE + R_EXPL, 0, ALTO_TORRE)
+        torre_exterior(centro, K.z, K.th + math.pi, ANCHO_PARED)
+        # la cámara cenital del riel secreto no debe cubrir la carretera del pie ni el principio de la subida
+        RECORTES_CENITAL[(-1, 0)] = K.z + 14.0
+        radio_riel = 30.0                                 # el riel pasa por delante de la pared: a 8 m de ella
+    else:
+        centro = K.frame(R_EXPL, 0, 0)
     fondo_z = centro[2] - PROF
     ang_entrada, ang_salida = K.th + math.pi, K.th
     SEG = 20
@@ -116,7 +169,7 @@ def construir():
     zona_planeo(centro, PROF, R_BOCA, GIRO_CAMARA_RELOJ)
     SOLIDO.caja((centro[0], centro[1], fondo_z - 2), (36, 36, 2), K.th, "euc")   # suelo del fondo
     MIN_Z[0] = min(MIN_Z[0], fondo_z - 2)
-    riel_secreto(centro, fondo_z)
+    riel_secreto(centro, fondo_z, radio=radio_riel)
 
     # salida por el túnel y vuelta al rumbo anterior (curva a la derecha)
     K.x, K.y = centro[0] + 17 * math.cos(K.th), centro[1] + 17 * math.sin(K.th)

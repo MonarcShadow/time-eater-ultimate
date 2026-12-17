@@ -1,0 +1,88 @@
+{
+  "_comentario": "Fondo no interactivo (0.9.0, base.construir_fondo). Por sección (número) y por ramal: franjas cerca (40-80 m), media (120-250 m) y lejos (300-600 m) a los dos lados del eje; 'pegado' usa pegado_distancia. Cada pieza: tipo (edificio, roca, colina, columna, chimenea, palmera, engranaje, cupula, isla, fragmento), mats (se elige uno), cada (m entre piezas por lado), ancho y alto (m, mín-máx) y base (m respecto al eje, mín-máx). Ninguna pieza queda a menos de 'holgura' m en horizontal de un punto de un eje que esté a su altura (± holgura_v).",
+  "holgura": 25,
+  "secciones": {
+    "1": {
+      "cerca": [{"tipo": "colina", "mats": ["ghz"], "cada": 70, "ancho": [25, 45], "alto": [12, 28], "base": [-30, -20]},
+                {"tipo": "palmera", "mats": ["ghz"], "cada": 45, "ancho": [6, 9], "alto": [12, 20], "base": [-6, -2]}],
+      "media": [{"tipo": "colina", "mats": ["ghz"], "cada": 120, "ancho": [60, 110], "alto": [25, 55], "base": [-45, -30]}],
+      "lejos": [{"tipo": "chimenea", "mats": ["cpz"], "cada": 230, "ancho": [8, 14], "alto": [70, 130], "base": [-70, -50]}]
+    },
+    "2": {
+      "cerca": [{"tipo": "edificio", "mats": ["cte", "gris"], "cada": 50, "ancho": [12, 20], "alto": [25, 50], "base": [-30, -20]}],
+      "media": [{"tipo": "edificio", "mats": ["cte"], "cada": 90, "ancho": [20, 35], "alto": [50, 100], "base": [-50, -40]}],
+      "lejos": [{"tipo": "edificio", "mats": ["cte", "gris"], "cada": 170, "ancho": [35, 60], "alto": [90, 170], "base": [-80, -60]}]
+    },
+    "3": {
+      "cerca": [{"tipo": "roca", "mats": ["ssh"], "cada": 60, "ancho": [14, 28], "alto": [12, 32], "base": [-25, -15]}],
+      "media": [{"tipo": "roca", "mats": ["ssh", "csc"], "cada": 110, "ancho": [30, 60], "alto": [30, 60], "base": [-35, -25]}],
+      "lejos": [{"tipo": "colina", "mats": ["ssh"], "cada": 200, "ancho": [80, 140], "alto": [25, 50], "base": [-30, -25]}]
+    },
+    "4": {
+      "cerca": [{"tipo": "isla", "mats": ["ssh"], "cada": 110, "ancho": [10, 20], "alto": [2, 5], "base": [-2, -1]}],
+      "media": [{"tipo": "isla", "mats": ["ssh"], "cada": 150, "ancho": [25, 50], "alto": [4, 12], "base": [-3, -2]},
+                {"tipo": "roca", "mats": ["ssh"], "cada": 260, "ancho": [12, 20], "alto": [20, 40], "base": [-4, -2]}],
+      "lejos": [{"tipo": "colina", "mats": ["ssh"], "cada": 260, "ancho": [120, 220], "alto": [15, 40], "base": [-4, -2]}]
+    },
+    "5": {
+      "cerca": [{"tipo": "fragmento", "mats": ["ssz"], "cada": 60, "ancho": [18, 30], "alto": [3, 5], "base": [-30, -18]}],
+      "media": [{"tipo": "edificio", "mats": ["sph"], "cada": 80, "ancho": [18, 30], "alto": [80, 150], "base": [-120, -90]}],
+      "lejos": [{"tipo": "edificio", "mats": ["sph", "gris"], "cada": 140, "ancho": [30, 50], "alto": [160, 300], "base": [-200, -150]}]
+    },
+    "6": {
+      "cerca": [{"tipo": "chimenea", "mats": ["pla"], "cada": 55, "ancho": [6, 10], "alto": [30, 60], "base": [-25, -15]}],
+      "media": [{"tipo": "engranaje", "mats": ["euc", "pla"], "cada": 90, "ancho": [20, 40], "alto": [10, 40], "base": [-10, 0]}],
+      "lejos": [{"tipo": "edificio", "mats": ["euc"], "cada": 200, "ancho": [25, 40], "alto": [80, 140], "base": [-60, -40]}]
+    },
+    "7": {
+      "cerca": [{"tipo": "roca", "mats": ["ssh"], "cada": 60, "ancho": [12, 24], "alto": [10, 25], "base": [-20, -12]}],
+      "media": [{"tipo": "columna", "mats": ["cpz"], "cada": 100, "ancho": [14, 24], "alto": [25, 45], "base": [-30, -20]}],
+      "lejos": [{"tipo": "colina", "mats": ["ssh"], "cada": 220, "ancho": [90, 160], "alto": [20, 45], "base": [-30, -25]}]
+    },
+    "8": {
+      "cerca": [{"tipo": "edificio", "mats": ["sph", "cpz"], "cada": 45, "ancho": [16, 26], "alto": [140, 240], "base": [-180, -140]}],
+      "media": [{"tipo": "edificio", "mats": ["sph"], "cada": 80, "ancho": [25, 40], "alto": [180, 300], "base": [-220, -180]}],
+      "lejos": [{"tipo": "edificio", "mats": ["gris", "sph"], "cada": 160, "ancho": [40, 70], "alto": [200, 360], "base": [-260, -200]}]
+    },
+    "9": {
+      "cerca": [{"tipo": "edificio", "mats": ["csc"], "cada": 45, "ancho": [12, 22], "alto": [20, 50], "base": [-25, -15]}],
+      "media": [{"tipo": "edificio", "mats": ["csc"], "cada": 80, "ancho": [20, 35], "alto": [40, 90], "base": [-40, -30]}],
+      "lejos": [{"tipo": "columna", "mats": ["csc"], "cada": 200, "ancho": [20, 40], "alto": [90, 160], "base": [-60, -40]}]
+    },
+    "10": {
+      "cerca": [{"tipo": "edificio", "mats": ["euc", "cte"], "cada": 40, "ancho": [12, 20], "alto": [18, 30], "base": [-34, -28]}],
+      "media": [{"tipo": "edificio", "mats": ["euc"], "cada": 70, "ancho": [18, 30], "alto": [25, 45], "base": [-40, -34]}],
+      "lejos": [{"tipo": "columna", "mats": ["euc"], "cada": 420, "ancho": [26, 36], "alto": [120, 170], "base": [-60, -40]},
+                {"tipo": "colina", "mats": ["ssh"], "cada": 260, "ancho": [120, 200], "alto": [6, 14], "base": [-40, -35], "lados": [1]}]
+    },
+    "11": {
+      "cerca": [{"tipo": "columna", "mats": ["pla", "ghz"], "cada": 55, "ancho": [3, 6], "alto": [25, 45], "base": [-20, -10]}],
+      "media": [{"tipo": "cupula", "mats": ["pla", "ssz"], "cada": 110, "ancho": [30, 60], "alto": [15, 30], "base": [-20, -10]}],
+      "lejos": [{"tipo": "colina", "mats": ["ssz"], "cada": 220, "ancho": [100, 160], "alto": [30, 60], "base": [-50, -40]}]
+    },
+    "12": {
+      "cerca": [{"tipo": "edificio", "mats": ["euc"], "cada": 55, "ancho": [14, 22], "alto": [20, 40], "base": [-30, -20]}],
+      "media": [{"tipo": "edificio", "mats": ["euc", "sph"], "cada": 90, "ancho": [20, 35], "alto": [40, 90], "base": [-50, -40]}],
+      "lejos": [{"tipo": "edificio", "mats": ["euc"], "cada": 170, "ancho": [30, 50], "alto": [80, 160], "base": [-80, -60]}]
+    },
+    "13": {
+      "lejos": [{"tipo": "fragmento", "mats": ["gris", "costura"], "cada": 250, "ancho": [30, 60], "alto": [6, 14], "base": [-80, 40]}]
+    },
+    "14": {
+      "cerca": [{"tipo": "colina", "mats": ["blanco"], "cada": 70, "ancho": [25, 45], "alto": [12, 25], "base": [-30, -20]}],
+      "media": [{"tipo": "columna", "mats": ["gris", "blanco"], "cada": 110, "ancho": [8, 14], "alto": [50, 100], "base": [-50, -40]}],
+      "lejos": [{"tipo": "fragmento", "mats": ["blanco", "gris", "costura"], "cada": 180, "ancho": [30, 60], "alto": [6, 14], "base": [-20, 60]}]
+    },
+    "15": {
+      "cerca": [{"tipo": "fragmento", "mats": ["blanco", "gris"], "cada": 45, "ancho": [6, 14], "alto": [3, 8], "base": [-15, 25]}],
+      "media": [{"tipo": "fragmento", "mats": ["blanco", "gris", "costura"], "cada": 80, "ancho": [15, 35], "alto": [5, 12], "base": [-30, 50]}],
+      "lejos": [{"tipo": "fragmento", "mats": ["blanco", "costura"], "cada": 150, "ancho": [40, 80], "alto": [8, 18], "base": [-60, 90]}]
+    }
+  },
+  "ramales": {
+    "s10_calle": {
+      "holgura": 2, "holgura_v": 2, "pegado_distancia": [11, 14],
+      "pegado": [{"tipo": "edificio", "mats": ["cte", "euc"], "cada": 12, "ancho": [6, 8], "alto": [10, 14], "base": [-1, 0]}]
+    }
+  }
+}
