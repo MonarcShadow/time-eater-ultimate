@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.10.0
+Grieta del Tiempo: rutas alternativas al estilo de Unleashed Project. Las altas son más rápidas, las bajas más lentas y las secretas llevan premio.
+- **Sección 10, ruta alta de globos:** homing a un globo de Rooftop Run; en lo alto del rebote, una fila de light dash que va recta y se curva hasta quedar vertical; tres globos más y un riel por encima de los tejados y del desafío aéreo hasta el tejado de llegada.
+- **Sección 2, pozo entre paredes:** en un callejón a la derecha de la avenida se sube 14 m saltando entre dos paredes. Desde arriba, un riel pasa por encima de todo el tramo 2D.
+- **Sección 7, rampa de trucos frente al tanque:** con boost llegas al lomo del tanque y lo cruzas por arriba con paneles; sin boost caes a la rampa normal. Los trucos no cambian a dónde llegas.
+- **Sección 9, puente que se derrumba:** trozos de calle de Crisis City que caen al pisarlos. Con boost los cruzas; si no, caes a una calle de abajo que vuelve con dos resortes.
+- **Sección 11, cañón:** si aciertas la pulsación te dispara a una plataforma alta y a un riel que acorta la sección hasta la tirolina; si fallas, sigues por la avenida.
+- **Sección 1, cresta secreta:** un resorte escondido en la hierba te lanza a una cresta por fuera de las colinas.
+- **Sección 15, ruta alta final:** polea o resorte, aro de impulso, dos globos y un riel por encima de la S y de la avenida hasta la recta de la meta.
+- **Sección 13:** globos con aros de anillos en el pozo del planeo.
+- **Sección 14:** quickstep por una tubería con tropiezos que hay que esquivar.
+- **Sección 4:** cadenas de tres aros de impulso sobre el mar.
+- **Sección 5:** la ruta alta de la autopista tiene dos paneles de grind más, porque no era más rápida que la de abajo.
+- **5 anillos rojos:** en la cresta (1), la cueva (3), el riel de las azoteas (8), el riel de globos (10) y el riel final (15). Los de los rieles se cogen saltando. El escenario es de un jefe y no los trae: si dan problemas, `ANILLOS_ROJOS = 0`.
+- **Ajustes nuevos** en `ajustes.conf` (cada ruta se quita con su interruptor a 0):
+  - globos: `GLOBOS_RUTA`, `GLOBO_SUBIDA`, `GLOBO_VELOCIDAD`, `GLOBO_REBOTE`, `GLOBO_LD_RADIO`, `GLOBO_LD_VERTICAL`, `GLOBO_CADENA` y `GLOBO_SEPARACION`;
+  - interruptores: `S1_CRESTA`, `S2_PAREDES`, `S7_TRUCOS`, `S9_DERRUMBE`, `S11_CANON`, `S13_GLOBOS`, `S14_TUBERIA` y `S15_RUTA_ALTA`;
+  - resorte de la cresta: `S1_RESORTE_VELOCIDAD` y `S1_RESORTE_INCLINACION`;
+  - rampa de trucos: `TRUCOS_BOOST`, `TRUCOS_NORMAL` y `TRUCOS_GIRO`;
+  - cañón: `CANON_FUERZA`, `CANON_FUERZA_FALLO`, `CANON_GIRO` y `CANON_ALTO`;
+  - anillos rojos: `ANILLOS_ROJOS`.
+
 ## 0.9.0
 Grieta del Tiempo (ahora con 15 secciones: hay una nueva entre la 3 y la autopista, y de la 4 en adelante todas suben un número):
 - **Sección 4 nueva, Mar abierto:** unos 1,5 km corriendo sobre el mar de Seaside Hill (~30 s), de islote en islote, con filas de anillos para recargar el boost, paneles en los islotes y algún DashRing.

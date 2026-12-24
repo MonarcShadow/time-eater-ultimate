@@ -38,6 +38,22 @@ def construir():
         with en(t, 40):
             enemigo("cpz" if k else "ghz", 0, 3 if k else -3)
         anillos(8, 92, cada=6, tramo=t, lado=3 if k else -3)
+    if AJUSTES["S14_TUBERIA"] >= 0.5:
+        # 0.10.0: tubería de Chemical Plant desteñida en quickstep (3 carriles), con tropiezos (StumbleCollision de
+        # euc200) en los carriles que hay que esquivar, como los tramos de boost de Dragon Road
+        carretera(20, ancho=16, mat="blanco", mat_muro="gris")
+        t = quickstep("s14_qs", 200, dz=-10, mat="blanco", mat_muro="gris")
+        for s in range(6, 200, 12):                                   # aros de la tubería (solo visuales)
+            with en(t, s):
+                tubo((0, -9, -1), (0, -9, 9), 0.6, "gris", solido=False, n=6)
+                tubo((0, 9, -1), (0, 9, 9), 0.6, "gris", solido=False, n=6)
+                tubo((0, -9, 9), (0, 9, 9), 0.6, "gris", solido=False, n=6)
+        for s, lado in ((30, -4), (50, 4), (70, 0), (90, 4), (110, -4), (130, 0), (150, -4), (165, 4)):
+            with en(t, s):
+                tropiezo(0, lado, largo=6.0, ancho=2.5)
+                visual(0, lado, 0.06, (6.0, 2.5, 0.06), "cpz")            # mancha que avisa del tropiezo
+        for s in (15, 60, 100, 140):
+            anillos(s, s + 10, cada=2.5, tramo=t)
     t = carretera(36, ancho=14, mat="blanco")         # 36 m: el último Lander queda fuera del margen del cambio a 2D
     t = tramo_2d("s14_2d", (0, 1.5, 3.0, 1.5, 0, 1.5, 3.0, 1.5), mats=("blanco", "gris"), tubos="gris", mat_salida="blanco", enemigos="euc")
     # vuelta al rumbo: curva a la derecha

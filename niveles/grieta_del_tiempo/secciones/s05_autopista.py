@@ -33,7 +33,8 @@ def ruta_alta(t_recta, t_curva, lado=-6.0, alto=12.0):
     pts = puntos_tramo(t_recta, 8.0, t_recta.largo, lado, perfil_recta)
     pts += puntos_tramo(t_curva, 0.0, 150.0, lado, perfil_curva)[1:]
     riel_grind("s5_ruta_alta@GR", pts)
-    registrar_ramal("s5_ruta_alta", pts)
+    largo = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
+    registrar_ramal("s5_ruta_alta", pts, tipo="alta", segundos=largo / 70.0)
     for s in (0.0, 2.5, 5.0):                             # 0.9.0: anillos guía hacia el principio del riel
         with en(t_recta, s):
             obj("Ring", CAMPOS_RING, 0, lado, 0.8)
@@ -41,6 +42,12 @@ def ruta_alta(t_recta, t_curva, lado=-6.0, alto=12.0):
     super_anillo(0, pos=(medio[0], medio[1], medio[2] + 1.4))       # premio sobre el tramo alto
     rumbo = math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
     grind_dash(tuple(a + (b - a) * 0.4 for a, b in zip(pts[0], pts[1])), giro=rumbo - K.th)
+    # 0.10.0: dos paneles más a 75 en el tramo alto: la ruta alta debe ahorrar >= 2 s (regla de Unleashed Project)
+    for f in (0.33, 0.66):
+        i = int(len(pts) * f)
+        a, b = pts[i], pts[i + 1]
+        grind_dash(tuple(x + (y - x) * 0.5 for x, y in zip(a, b)), velocidad=75,
+                   giro=math.atan2(b[1] - a[1], b[0] - a[0]) - K.th)
     for k, p in enumerate(pts[12:-10:2]):                 # anillos sobre el tramo alto
         obj("Ring", CAMPOS_RING, pos=(p[0], p[1], p[2] + 1.0))
 

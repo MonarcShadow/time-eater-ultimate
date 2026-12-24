@@ -62,6 +62,17 @@ def construir():
             SOLIDO.caja((centro[0] + r * math.cos(ang), centro[1] + r * math.sin(ang), centro[2] - prof_e),
                         (3.0, 3.0, 1.5), ang, ZONAS[i])
         capa += 1
+    if AJUSTES["S13_GLOBOS"] >= 0.5:
+        # 0.10.0: entre cada dos capas de escombros, un globo de Rooftop Run (r 6,5, entre los escombros de la capa)
+        # con un aro de anillos: al chocar en el planeo rebota hacia arriba (más lento) y recoge los anillos
+        for c in range(capa - 1):
+            prof_g = 22 + 30 * c + 15
+            ang = 2 * math.pi * (1 / 6 + c * 0.37)
+            gx, gy, gz = centro[0] + 6.5 * math.cos(ang), centro[1] + 6.5 * math.sin(ang), centro[2] - prof_g
+            globo(0, pos=(gx, gy, gz))
+            for j in range(6):
+                a = 2 * math.pi * j / 6
+                obj("Ring", CAMPOS_RING, pos=(gx + 2.2 * math.cos(a), gy + 2.2 * math.sin(a), gz + 2.0))
     zona_planeo(centro, PROF, R_BOCA, GIRO_CAMARA_PLANEO)
     for k in range(int((PROF - 20) / 4)):                   # anillos en espiral por todo el pozo
         a_esp = k * 0.7

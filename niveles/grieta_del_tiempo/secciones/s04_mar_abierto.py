@@ -107,8 +107,9 @@ def tramo_mar(k, giro, fondo_pts, s_total):
         while d < largo_p - 0.5:                                    # anillos en zigzag (recargan el boost)
             obj("Ring", CAMPOS_RING, d, 4.0 * math.sin(2 * math.pi * (s_total[0] + d) / 60.0), 0.8)
             d += 5.0
-        if i == 3 and k % 3 == 1:                                    # DashRing a mitad de algunos tramos
-            aro_impulso(largo_p / 2, 0, 1.6, velocidad=45)
+        if i == 3 and k % 2 == 1:                                    # 0.10.0: cadena de 3 DashRing cada ~300 m
+            for d in (0.0, 20.0, 40.0):
+                aro_impulso(d - 10.0, 0, 1.6, velocidad=45)
         K.avanzar(largo_p)
         sumar_tiempo(largo_p / VEL["rapido"], largo_p)
         s_total[0] += largo_p
@@ -146,5 +147,5 @@ def construir():
     with en(t, 30):
         enemigo("ssh", 0, -4)
     fondo_pts.append(K.frame(-50, 0, 0))                             # el ramal vuelve a la ruta por la rampa
-    registrar_ramal("s4_fondo", fondo_pts)
+    registrar_ramal("s4_fondo", fondo_pts, tipo="caida")
     carretera(30, ancho=16, mat="ssh")

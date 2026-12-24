@@ -36,7 +36,7 @@ def cueva_secreta(inicio, destino, rumbo_destino):
     guardado = (K.x, K.y, K.z, K.th, K.pend)
     K.x, K.y, K.z, K.th = inicio
     try:
-        with ramal("s3_cueva", 0, -21.5, 0, -10):
+        with ramal("s3_cueva", 0, -21.5, 0, -10, tipo="secreta"):
             carretera(6, ancho=10, mat="ssh", mat_muro="ssz", muros=3.0, muro_izq=0)   # entrada desde la curva
             t = carretera(18, ancho=10, mat="ssh", mat_muro="ssz", muros=3.0)
             anillos(4, 22, cada=3, tramo=t)
@@ -47,6 +47,7 @@ def cueva_secreta(inicio, destino, rumbo_destino):
             t2 = carretera(10, ancho=10, mat="ssh", mat_muro="ssz", muros=3.0)
             with en(t2, 5):
                 super_anillo(0, 0, 1.2)                                  # 0.9.0: premio de la ruta secreta
+                anillo_rojo(3.5, 0, 1.5)                                 # 0.10.0
             # salida al aire libre, sin muros: termina sobre el aterrizaje de la rampa
             t3 = carretera_hacia(destino, rumbo_destino, ancho=10, mat="ssh", muros=0, tangente_fin=10.0)
             anillos_en(t3, 6, t3.largo - 8, 5)

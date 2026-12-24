@@ -82,6 +82,32 @@ AJUSTES_POR_DEFECTO = {
     "LIGHT_DASH_HUECO": 50.0,      # m del hueco del desafío aéreo de la sección 10 (con 24 se cruzaba con air boost)
     "LIGHT_DASH_REBOTE": 4.0,      # m del primer anillo de la sección 10 sobre el tercer Spinner (rebote del homing)
     "LIGHT_DASH_ESPIRAL_RADIO": 4.0,  # m de radio de la espiral de light dash de la sección 10 (0.7.17)
+    "GLOBOS_RUTA": 1.0,            # 1 = ruta alta de globos de la sección 10 (0.10.0); 0 = sin ella
+    "GLOBO_SUBIDA": 20.0,          # UpSpeed de los globos (Balloon; euc200: 20 en 3D, 25 en 2D)
+    "GLOBO_VELOCIDAD": 20.0,       # SpeedMin/SpeedMax: velocidad hacia adelante al rebotar (euc200: 20)
+    "GLOBO_REBOTE": 7.0,           # m que sube Sonic al rebotar en un globo (se calibra en el juego)
+    "GLOBO_LD_RADIO": 14.0,        # m del radio de la curva del light dash hacia arriba (>= 12,4 con 1,1 m y 6°)
+    "GLOBO_LD_VERTICAL": 18.0,     # m del tramo vertical del light dash
+    "GLOBO_CADENA": 3.0,           # globos después del light dash, hasta el riel
+    "GLOBO_SEPARACION": 14.0,      # m en horizontal entre esos globos (cada uno 5 m más alto)
+    "ANILLOS_ROJOS": 1.0,          # 1 = 5 anillos rojos (RedMedal) en las rutas secretas; 0 = sin ellos
+    "S1_CRESTA": 1.0,              # 1 = ruta secreta de la cresta de la sección 1 (0.10.0)
+    "S1_RESORTE_VELOCIDAD": 36.0,  # resorte disimulado inclinado que lanza a la cresta
+    "S1_RESORTE_INCLINACION": 35.0,  # grados desde la vertical hacia la izquierda
+    "S2_PAREDES": 1.0,             # 1 = ruta alta de la sección 2: pozo de salto entre paredes y riel sobre el 2D
+    "S7_TRUCOS": 1.0,              # 1 = rampa de trucos frente al tanque de la sección 7 (con boost, al lomo)
+    "TRUCOS_BOOST": 70.0,          # ImpulseSpeedOnBoost de la rampa de trucos (UP separa boost y normal: 71/31)
+    "TRUCOS_NORMAL": 30.0,         # ImpulseSpeedOnNormal
+    "TRUCOS_GIRO": 180.0,          # grados de giro del objeto (180 como el JumpBoard; si lanza hacia atrás, 0)
+    "S9_DERRUMBE": 1.0,            # 1 = suelos que se derrumban en la avenida de la sección 9 (ruta baja debajo)
+    "S11_CANON": 1.0,              # 1 = cañón (SelectCanon) de la sección 11 hacia el atajo
+    "CANON_FUERZA": 30.0,          # ShotForce si se acierta (euc200: 30)
+    "CANON_FUERZA_FALLO": 13.0,    # ShotForce_Fail (euc200: 13)
+    "CANON_GIRO": 0.0,             # grados de giro del cañón si dispara hacia otro lado
+    "CANON_ALTO": 14.0,            # m de la plataforma del atajo sobre la avenida
+    "S13_GLOBOS": 1.0,             # 1 = columna de globos con anillos en el pozo del planeo final
+    "S14_TUBERIA": 1.0,            # 1 = quickstep por una tubería con tropiezos en la sección 14
+    "S15_RUTA_ALTA": 1.0,          # 1 = ruta alta final de la sección 15 (globos, aros y riel)
 }
 
 
@@ -460,13 +486,19 @@ RAMAL = [None]          # 0.8.3: nombre del ramal (ruta alternativa) que se est�
 EJE_RAMAL = []          # (x, y, z, s_ramal, nombre) muestras del eje de los ramales
 
 
+EJE_MARCA = [-1]         # 0.10.0: último punto de EJE al que ya se le asignó tiempo
+T_TOTAL = [0.0]          # 0.10.0: tiempo estimado acumulado (cada punto de EJE lleva el suyo en el índice 5)
+RAMAL_TIEMPO = {}        # 0.10.0: segundos estimados de cada ramal
+RAMAL_TIPO = {}          # 0.10.0: "alta" (debe ahorrar tiempo), "baja" (debe costarlo) o "secreta"
+
+
 def registrar_eje(d):
     if RAMAL[0]:                                    # los ramales no cuentan en el recorrido principal (0.8.3)
         s_r = EJE_RAMAL[-1][3] + abs(d) if EJE_RAMAL and EJE_RAMAL[-1][4] == RAMAL[0] else abs(d)
         EJE_RAMAL.append((K.x, K.y, K.z, s_r, RAMAL[0]))
         return
     S_TOTAL[0] += abs(d)
-    EJE.append((K.x, K.y, K.z, S_TOTAL[0], len(SECCIONES) - 1))
+    EJE.append((K.x, K.y, K.z, S_TOTAL[0], len(SECCIONES) - 1, T_TOTAL[0]))
 
 
 def ritmo(tipo):
@@ -475,9 +507,25 @@ def ritmo(tipo):
 
 
 def sumar_tiempo(segundos, metros=0.0):
-    if SECCIONES and not RAMAL[0]:
+    if RAMAL[0]:
+        RAMAL_TIEMPO[RAMAL[0]] = RAMAL_TIEMPO.get(RAMAL[0], 0.0) + segundos
+        return
+    if SECCIONES:
         SECCIONES[-1][1] += segundos
         SECCIONES[-1][2] += metros
+    # el tiempo del tramo se reparte, según la distancia, entre los puntos del eje añadidos desde la última llamada
+    i0 = EJE_MARCA[0]
+    t0 = T_TOTAL[0]
+    T_TOTAL[0] += segundos
+    if EJE and i0 < len(EJE) - 1:
+        s0 = EJE[i0][3] if i0 >= 0 else 0.0
+        s1 = EJE[-1][3]
+        for i in range(max(0, i0 + 1), len(EJE)):
+            f = (EJE[i][3] - s0) / (s1 - s0) if s1 > s0 else 1.0
+            EJE[i] = EJE[i][:5] + (t0 + segundos * f,)
+    elif EJE:
+        EJE[-1] = EJE[-1][:5] + (T_TOTAL[0],)
+    EJE_MARCA[0] = len(EJE) - 1
 
 
 def seccion(nombre, checkpoint=True):
@@ -598,8 +646,10 @@ class ramal:
     ancho de referencia de los 2D y su eje va a EJE_RAMAL: comprobar_solapes no lo compara con la ruta principal (los
     ramales pasan por encima o por debajo a propósito); comprobar_ramales avisa si se mete DENTRO de ella."""
 
-    def __init__(self, nombre, adelante=0.0, lado=0.0, arriba=0.0, giro_grados=0.0):
+    def __init__(self, nombre, adelante=0.0, lado=0.0, arriba=0.0, giro_grados=0.0, tipo=None):
         self.nombre, self.d = nombre, (adelante, lado, arriba, giro_grados)
+        if tipo:
+            RAMAL_TIPO[nombre] = tipo
 
     def __enter__(self):
         self.guardado = (K.x, K.y, K.z, K.th, K.pend, ULTIMO_ANCHO[0], RITMO[0], RAMAL[0])
@@ -660,6 +710,29 @@ def comprobar_ramales(dist_h=9.0, dist_v=3.0, margen=35.0):
         if d > 15.0:
             print(f"TEU_AVISO ramal '{n}' no vuelve a la ruta principal (su final queda a {d:.0f} m)")
             avisos.add((n, "final"))
+    # 0.10.0 (regla de Unleashed Project): la ruta alta ahorra >= 1 s y el 15 %, y la baja cuesta >= 2 s, frente al tramo
+    # principal que sustituye (entre los puntos del eje más cercanos a su salida y a su final)
+    def t_eje(p):
+        return min(EJE, key=lambda q: math.dist(p, q[:3]))[5]
+    primeros = {}
+    for x, y, z, s_r, n in EJE_RAMAL:
+        if n not in primeros or s_r < primeros[n][0]:
+            primeros[n] = (s_r, (x, y, z))
+    tiempos = []
+    for n in largos:
+        tipo = RAMAL_TIPO.get(n, "baja" if n in RAMALES_POR_RESORTE else "alta")
+        t_r = RAMAL_TIEMPO.get(n, largos[n] / VEL["3d"])
+        t_p = max(0.0, t_eje(ultimos[n][1:]) - t_eje(primeros[n][1]))
+        dif = t_p - t_r
+        tiempos.append(f"{n} ({tipo}) {t_r:.1f} s frente a {t_p:.1f} s")
+        umbral = max(1.0, 0.15 * t_p)
+        if tipo == "alta" and dif < umbral:
+            print(f"TEU_AVISO ramal '{n}' (ruta alta) solo ahorra {dif:.1f} s (mínimo {umbral:.1f}: 1 s y el 15 %)")
+            avisos.add((n, "tiempo"))
+        elif tipo == "baja" and -dif < 2.0:
+            print(f"TEU_AVISO ramal '{n}' (ruta baja) solo cuesta {-dif:.1f} s (mínimo 2)")
+            avisos.add((n, "tiempo"))
+    print("TEU_RAMALES_TIEMPO " + ", ".join(tiempos))
     print(f"TEU_RAMALES {len(largos)} ramales: " + ", ".join(
         f"{n} {l:.0f} m (a {minimo.get(n, (float('inf'), 0))[0]:.0f} m del eje en su metro "
         f"{minimo.get(n, (0, 0))[1]:.0f})" for n, l in largos.items()))
@@ -1357,8 +1430,13 @@ def puntos_tramo(tramo, s0, s1, lado=0.0, alto=0.0, paso=4.0):
     return pts
 
 
-def registrar_ramal(nombre, puntos):
-    """Anota en EJE_RAMAL un ramal hecho con puntos absolutos (rieles), para el informe y comprobar_ramales."""
+def registrar_ramal(nombre, puntos, tipo=None, segundos=None):
+    """Anota en EJE_RAMAL un ramal hecho con puntos absolutos (rieles), para el informe y comprobar_ramales.
+    segundos (0.10.0): tiempo estimado del ramal (por defecto, su largo a la velocidad de grind)."""
+    if tipo:
+        RAMAL_TIPO[nombre] = tipo
+    largo = sum(math.dist(a, b) for a, b in zip(puntos, puntos[1:]))
+    RAMAL_TIEMPO[nombre] = RAMAL_TIEMPO.get(nombre, 0.0) + (segundos if segundos is not None else largo / VEL["grind"])
     s_r = 0.0
     for i, p in enumerate(puntos):
         if i:
@@ -1871,6 +1949,108 @@ def super_anillo(adelante, lado=0.0, arriba=1.0, pos=None):
     """SuperRing (10 anillos; campos de ghz200): recompensa al final de las rutas alternativas (0.9.0)."""
     return obj("SuperRing", "<GroundOffset>0</GroundOffset><IsCastShadow>true</IsCastShadow><Range>100</Range>",
                adelante, lado, arriba, q=(1.0, 0.0, 0.0, 0.0), pos=pos)
+
+
+def globo(adelante, lado=0.0, arriba=0.0, pos=None):
+    """Balloon de Rooftop Run (0.10.0; campos de los globos 3D de euc200, modelo de euc_cmn): se rompe con un homing
+    y hace rebotar a Sonic GLOBO_REBOTE m hacia arriba (UpSpeed) y hacia adelante (SpeedMin/SpeedMax)."""
+    v = AJUSTES["GLOBO_VELOCIDAD"]
+    return obj("Balloon", f"<BalloonColor>{len(OBJETOS) % 3}</BalloonColor><Dimension>1</Dimension>"
+               "<GroundOffset>0</GroundOffset><IsCastShadow>true</IsCastShadow>"
+               "<IsDefaultPositionRecover>false</IsDefaultPositionRecover><IsGroup>true</IsGroup><Range>100</Range>"
+               f"<ReviveTime>5</ReviveTime><SpeedMax>{v:g}</SpeedMax><SpeedMin>{v:g}</SpeedMin>"
+               f"<UpSpeed>{AJUSTES['GLOBO_SUBIDA']:g}</UpSpeed>",
+               adelante, lado, arriba, q=(1.0, 0.0, 0.0, 0.0), pos=pos)
+
+
+def resorte_inclinado(adelante, lado=0.0, arriba=0.0, velocidad=30, inclinacion=30.0, falso=True, mantener=4):
+    """Spring o SpringFake (0.10.0) inclinado 'inclinacion' grados desde la vertical hacia la izquierda del cursor
+    (negativo = hacia la derecha). Gira el eje +Y del juego alrededor del rumbo del cursor: con un ángulo a positivo
+    +Y va hacia (sin th, 0, cos th) del juego, que es la derecha del cursor; por eso se usa -inclinacion."""
+    a = -math.radians(inclinacion)
+    c, s_ = math.cos(K.th), math.sin(K.th)
+    eje = (c, 0.0, -s_)                          # rumbo del cursor en coordenadas del juego
+    q = (math.cos(a / 2), eje[0] * math.sin(a / 2), eje[1] * math.sin(a / 2), eje[2] * math.sin(a / 2))
+    tipo = "SpringFake" if falso and AJUSTES["SECRETO_SPRINGFAKE"] >= 0.5 else "Spring"
+    return obj(tipo, "<AimDirection>0</AimDirection><DebugShotTimeLength>2</DebugShotTimeLength>"
+               f"<FirstSpeed>{velocidad:g}</FirstSpeed><GroundOffset>0</GroundOffset><IsBreak>false</IsBreak>"
+               "<IsCastShadow>false</IsCastShadow><IsChangeCameraWhenPathChange>false</IsChangeCameraWhenPathChange>"
+               "<IsHomingAttackEnable>false</IsHomingAttackEnable><IsPathChange>false</IsPathChange>"
+               "<IsSideSet>false</IsSideSet><IsStartVelocityConstant>true</IsStartVelocityConstant>"
+               "<IsWallWalk>false</IsWallWalk><IsYawUpdate>false</IsYawUpdate>"
+               f"<KeepVelocityDistance>{mantener:g}</KeepVelocityDistance><MotionType>0</MotionType>"
+               "<OutOfControl>1.05</OutOfControl><Range>100</Range><m_IsConstantFrame>false</m_IsConstantFrame>"
+               "<m_IsConstantPosition>true</m_IsConstantPosition><m_IsMonkeyHunting>false</m_IsMonkeyHunting>"
+               "<m_IsStopBoost>false</m_IsStopBoost><m_IsTo3D>false</m_IsTo3D>"
+               "<m_MonkeyTarget><x>0</x><y>0</y><z>0</z></m_MonkeyTarget>",
+               adelante, lado, arriba, q=q)
+
+
+def rampa_trucos(adelante, lado=0.0):
+    """AdlibTrickJump (0.10.0; campos de bpc/euc200 y Unleashed Project). En Generations los trucos NO cambian el
+    destino: lo cambia el boost (ImpulseSpeedOnBoost frente a ImpulseSpeedOnNormal; UP los separa, p. ej. 71/31, para
+    que con boost se llegue más lejos). Orientación como el JumpBoard (TRUCOS_GIRO)."""
+    obj("AdlibTrickJump", "<GroundOffset>0</GroundOffset>"
+        f"<ImpulseSpeedOnBoost>{AJUSTES['TRUCOS_BOOST']:g}</ImpulseSpeedOnBoost>"
+        f"<ImpulseSpeedOnNormal>{AJUSTES['TRUCOS_NORMAL']:g}</ImpulseSpeedOnNormal>"
+        "<IsCastShadow>true</IsCastShadow><IsTo3D>false</IsTo3D><OutOfControl>1</OutOfControl><Range>200</Range>"
+        "<SizeType>1</SizeType>", adelante, lado, 0.0, q=q_superficie(math.radians(AJUSTES["TRUCOS_GIRO"])))
+
+
+def canon(adelante, lado=0.0, arriba=0.0):
+    """SelectCanon (0.10.0; campos de euc200): cañón con pulsación. Si se acierta dispara con CANON_FUERZA hacia
+    SuccessDir; si se falla, con CANON_FUERZA_FALLO (más corto). Es el único objeto con éxito y fallo (la rampa de
+    trucos no tiene campos así). Modelo cmn_obj_scannon (común)."""
+    return obj("SelectCanon", "<GroundOffset>0</GroundOffset><InputTmie>1.5</InputTmie><IsCastShadow>false</IsCastShadow>"
+               "<OutOfControl>0.25</OutOfControl><OutOfControl_Fail>0.2</OutOfControl_Fail><Range>60</Range>"
+               f"<ShotForce>{AJUSTES['CANON_FUERZA']:g}</ShotForce>"
+               f"<ShotForce_Fail>{AJUSTES['CANON_FUERZA_FALLO']:g}</ShotForce_Fail>"
+               "<SuccessDir>1</SuccessDir>", adelante, lado, arriba, q=q_yaw(math.radians(AJUSTES["CANON_GIRO"])))
+
+
+def polea_sube(adelante, lado=0.0, arriba=0.0, largo=8.0):
+    """UpReel (0.10.0; campos de euc200): polea que sube a Sonic 'largo' m y lo suelta con ImpulseVelocity hacia
+    arriba. En ghz200 la posición queda al nivel del suelo de salida."""
+    return obj("UpReel", "<GroundOffset>0</GroundOffset><ImpulseVelocity>17</ImpulseVelocity><IsCastShadow>false</IsCastShadow>"
+               f"<IsWaitUp>false</IsWaitUp><Length>{largo:g}</Length><OutOfControl>0.3</OutOfControl><Range>100</Range>"
+               "<UpSpeedMax>50</UpSpeedMax>", adelante, lado, arriba, q=q_yaw())
+
+
+def suelo_derrumbe(adelante, lado=0.0, arriba=0.0, giro=0.0):
+    """CscBreakRoad (0.10.0; csc200, modelo csc_obj_breakroad de csc_cmn): trozo de calle que se derrumba al pisarlo."""
+    return obj("CscBreakRoad", "<GroundOffset>0</GroundOffset><IsCastShadow>false</IsCastShadow><ModelType>0</ModelType>"
+               "<Range>500</Range>", adelante, lado, arriba, q=q_yaw(giro))
+
+
+def tropiezo(adelante, lado=0.0, largo=9.0, ancho=2.0):
+    """StumbleCollision (0.10.0; campos de euc200): zona que hace tropezar a Sonic (lo lanza un poco y le quita el
+    control 0,4 s). Se esquiva con quickstep."""
+    return obj("StumbleCollision", f"<Collision_Height>1</Collision_Height><Collision_Length>{largo:g}</Collision_Length>"
+               f"<Collision_Width>{ancho:g}</Collision_Width><DefaultStatus>0</DefaultStatus><GroundOffset>0</GroundOffset>"
+               "<IsCastShadow>true</IsCastShadow><LaunchVelocity>10</LaunchVelocity><NoControlTime>0.4</NoControlTime>"
+               "<Range>100</Range><Shape_Type>0</Shape_Type>", adelante, lado, 0.5, q=q_yaw())
+
+
+def salto_triangulo(adelante, lado, arriba, largo, ancho, alto):
+    """TriangleJumpCollision (0.10.0; solo en Unleashed Project, campos de su ssz200): volumen donde se permite el
+    salto entre paredes. Va junto con WallJumpBlock (probado en el juego), por si Generations no lo usa."""
+    return obj("TriangleJumpCollision", f"<Collision_Height>{alto:g}</Collision_Height><Collision_Length>{largo:g}</Collision_Length>"
+               f"<Collision_Width>{ancho:g}</Collision_Width><DefaultStatus>0</DefaultStatus><GroundOffset>0</GroundOffset>"
+               "<IsTriangleJump>true</IsTriangleJump><Shape_Type>0</Shape_Type>", adelante, lado, arriba, q=q_yaw())
+
+
+ANILLOS_ROJOS_PUESTOS = [0]
+
+
+def anillo_rojo(adelante=0.0, lado=0.0, arriba=1.0, pos=None):
+    """RedMedal (anillo rojo; campos de los originales, MedalID 0-4, 0.10.0). El slot bpc es un nivel de jefe y no
+    los tiene: con ANILLOS_ROJOS = 0 no se ponen."""
+    if AJUSTES["ANILLOS_ROJOS"] < 0.5 or ANILLOS_ROJOS_PUESTOS[0] >= 5:
+        return None
+    mid = ANILLOS_ROJOS_PUESTOS[0]
+    ANILLOS_ROJOS_PUESTOS[0] += 1
+    return obj("RedMedal", f"<GroundOffset>0</GroundOffset><IsCastShadow>false</IsCastShadow><MedalID>{mid}</MedalID>"
+               "<Range>100</Range>", adelante, lado, arriba, q=(1.0, 0.0, 0.0, 0.0), pos=pos)
 
 
 # ----------------------------------------------------------------------------------------------

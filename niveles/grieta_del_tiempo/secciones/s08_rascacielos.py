@@ -17,7 +17,7 @@ def riel_azoteas(t_bajada, t_llano, lado=-4.0, alto=12.0):
         pts.append((x + d * math.cos(th) - lado * math.sin(th), y + d * math.sin(th) + lado * math.cos(th),
                     z + 9.0 - 0.05 * d))
     riel_grind("s8_riel_azoteas@GR", pts)
-    registrar_ramal("s8_secreto_azoteas", pts)
+    registrar_ramal("s8_secreto_azoteas", pts, tipo="secreta")
     for p in pts[2:-3:2]:
         obj("Ring", CAMPOS_RING, pos=(p[0], p[1], p[2] + 1.0))
     for p in pts[3:-3:12]:                                              # antenas de las azoteas (sin colisión)
@@ -59,6 +59,7 @@ def construir():
     K.avanzar(30)
     sumar_tiempo(2, 30)
     super_anillo(-14, -4, 1.2)                                                  # 0.9.0: premio al final del riel secreto
+    anillo_rojo(-9, -4, 1.5)                                                    # 0.10.0
 
     # azoteas (0.9.0, zona 3D más larga): curva a la izquierda por las azoteas, tres azoteas separadas por huecos y
     # curva de vuelta al rumbo (el giro neto es 0: el rumbo del pozo final está comprobado)

@@ -56,7 +56,7 @@ def calle_spagonia(inicio, hasta_subida):
     K.x, K.y, K.z, K.th = inicio
     RAMALES_POR_RESORTE.add("s10_calle")                                      # vuelve con los dos resortes
     try:
-        with ramal("s10_calle", -10.0, 0.0, -CALLE_BAJADA):
+        with ramal("s10_calle", -10.0, 0.0, -CALLE_BAJADA, tipo="baja"):
             largo = 10.0 + hasta_subida + 7.0 + 8.0
             t = carretera(largo, ancho=12, mat="euc", muros=2.5, mat_muro="cte")
             anillos(14, hasta_subida - 4, cada=4, tramo=t)
@@ -77,6 +77,84 @@ def calle_spagonia(inicio, hasta_subida):
                 plataforma(0.5, 0, CALLE_BAJADA / 2, 5.0, 8.0, alto=1.0, mat="cte")
                 resorte_vertical(3.0, 0, CALLE_BAJADA / 2, velocidad=AJUSTES["CALLE_RESORTE"], mantener=4)
             suelo_muerte(-12, largo + 14, ancho=40, profundidad=25)
+            sumar_tiempo(3.5)                       # 0.10.0: la caída (18 m) y los dos resortes para volver
+    finally:
+        K.x, K.y, K.z, K.th, K.pend = guardado
+
+
+def ruta_globos(inicio, llegada):
+    """Ruta alta de globos (0.10.0, idea del usuario con los Balloon de Rooftop Run). Sale del primer tejado de la
+    segunda tanda, a LADO m del eje: homing a un globo; en lo alto del rebote, una fila de light dash que va recta y se
+    curva hacia arriba hasta quedar vertical; GLOBO_CADENA globos más (cada uno GLOBO_SEPARACION m más adelante y 5 m
+    más alto) y un riel que pasa por encima de los tejados y del desafío aéreo y acaba sobre el tejado de llegada
+    ('llegada', el tramo con el panel de dash). En el riel, un anillo rojo que se coge saltando.
+    Si Sonic falla un globo cae al tejado o a la calle de abajo (s10_calle), que ya vuelve sola."""
+    if AJUSTES["GLOBOS_RUTA"] < 0.5:
+        return
+    guardado = (K.x, K.y, K.z, K.th, K.pend)
+    K.x, K.y, K.z, K.th = inicio
+    try:
+        LADO = -5.0
+        reb, R = AJUSTES["GLOBO_REBOTE"], AJUSTES["GLOBO_LD_RADIO"]
+        vert, sep = AJUSTES["GLOBO_LD_VERTICAL"], AJUSTES["GLOBO_SEPARACION"]
+        n_cadena = max(1, int(round(AJUSTES["GLOBO_CADENA"])))
+        pts_ramal = [K.frame(0, LADO, 0)]
+        for a, h in ((1.0, 1.0), (3.0, 2.2), (5.0, 3.4)):                 # anillos guía en arco hacia el globo
+            obj("Ring", CAMPOS_RING, a, LADO, h)
+        X1, Z1 = 8.0, 6.0
+        globo(X1, LADO, Z1)
+        pts_ramal.append(K.frame(X1, LADO, Z1))
+        # light dash: recta de 6 m a la altura del rebote, cuarto de círculo de radio R y tramo vertical
+        z0, xa = Z1 + reb, X1 + 3.0
+        xc = xa + 6.0
+        control = [(xa + d, LADO, z0) for d in (0.0, 2.0, 4.0)]
+        n_arco = max(6, int(R * math.pi / 2 / 2.0))
+        for k in range(n_arco + 1):
+            a = (math.pi / 2) * k / n_arco
+            control.append((xc + R * math.sin(a), LADO, z0 + R * (1 - math.cos(a))))
+        xv, zv = xc + R, z0 + R
+        n_v = max(2, int(vert / 2.0))
+        control += [(xv, LADO, zv + vert * k / n_v) for k in range(1, n_v + 1)]
+        fantasmas = ((xa - 2.0, LADO, z0), (xv, LADO, zv + vert + 2.0))
+        fila = fila_light_dash(control, fantasmas)
+        pts_ramal += fila[::6]
+        largo_ld = sum(math.dist(a, b) for a, b in zip(fila, fila[1:]))
+        # cadena de globos hacia el riel (se van abriendo hacia LADO - 5)
+        zt = zv + vert
+        globos = [(xv + 2.0 + sep * k, LADO - 5.0 * k / max(1, n_cadena - 1), zt + 4.0 + 5.0 * k)
+                  for k in range(n_cadena)]
+        for g in globos:
+            globo(*g)
+            pts_ramal.append(K.frame(*g))
+        xb, lb, zb = globos[-1]
+        # riel: de 2 m antes del último globo (3 m por debajo) hasta 0,5 m sobre el tejado de llegada, en línea recta
+        # en planta y con una bajada suave (smoothstep)
+        A = K.frame(xb - 2.0, lb, zb - 3.0)
+        fin = []
+        for s_l, h in ((0.0, 3.0), (3.0, 1.6), (6.0, 0.9), (9.0, 0.6), (12.0, 0.5)):
+            x, y, z, th = llegada.estado(s_l)
+            fin.append((x + 3.0 * math.sin(th), y - 3.0 * math.cos(th), z + h))   # lado -3
+        B = fin[0]
+        n = max(4, int(math.dist(A[:2], B[:2]) / 4.0))
+        riel = [tuple(A[j] + (B[j] - A[j]) * k / n for j in range(2)) + (A[2] + (B[2] - A[2]) * suave(k / n),)
+                for k in range(n)] + fin
+        riel_grind("s10_riel_globos@GR", riel)
+        grind_dash(tuple(a + (b - a) * 0.5 for a, b in zip(riel[1], riel[2])), velocidad=60)
+        medio = len(riel) // 2
+        grind_dash(tuple(a + (b - a) * 0.5 for a, b in zip(riel[medio], riel[medio + 1])), velocidad=60)
+        for p in riel[3:-4:3]:
+            obj("Ring", CAMPOS_RING, pos=(p[0], p[1], p[2] + 1.0))
+        p = riel[medio + 3]
+        anillo_rojo(pos=(p[0], p[1], p[2] + 3.5))                           # se coge saltando desde el riel
+        for k in (n // 3, 2 * n // 3):                                      # campanarios bajo el riel (solo visuales)
+            p = riel[k]
+            SOLO_VISUAL.caja((p[0], p[1], p[2] - 14.0), (4.0, 4.0, 20.0), K.th, "euc")
+            SOLO_VISUAL.prisma((p[0], p[1], p[2] - 4.0), (p[0], p[1], p[2] - 1.5), 2.4, "cte", n=4)
+        with en(llegada, 16):
+            super_anillo(0, -3, 1.2)
+        largo_riel = sum(math.dist(a, b) for a, b in zip(riel, riel[1:]))
+        segundos = 8.0 / VEL["3d"] + 0.8 + largo_ld / VEL["rapido"] + 0.8 * n_cadena + largo_riel / 60.0
+        registrar_ramal("s10_globos", pts_ramal + riel, tipo="alta", segundos=segundos)
     finally:
         K.x, K.y, K.z, K.th, K.pend = guardado
 
@@ -94,6 +172,7 @@ def construir():
     K.avanzar(24)
     sumar_tiempo(24 / VEL["rapido"], 24)
     # segunda tanda de tejados (nuevo en 0.7.0), con Egg Fighters y GunHunters, y otro riel más largo
+    inicio_globos = (K.x, K.y, K.z, K.th)          # 0.10.0: aquí sale la ruta alta de globos (ruta_globos)
     tejados(4, primero=5, enemigos=True)
     # desafío aéreo (0.7.9; antes una espiral de light dash, en la que Sonic salía recto sin girar): resortes en el borde
     # del tejado, Spinners para encadenar homing, fila de anillos de light dash y un aro de impulso que apunta hacia
@@ -172,6 +251,7 @@ def construir():
     t = carretera(24, ancho=14, mat="ssz", muros=0.5, mat_muro="cte")
     with en(t, 9):
         dash_panel(0)
+    ruta_globos(inicio_globos, t)
     anillos(3, 7, cada=2.0, tramo=t)
     carretera(10, ancho=14, mat="euc", muros=0)
     t = riel("s10_riel_b", 110, 10, plataforma_final=50, mat="ssz")

@@ -7,7 +7,7 @@
   "cielo": { "modelos": ["bpc300_sky"] },
   "script": "generar.py",
   "archivos_base": ["SceneEffect.prm.xml", "Terrain.prm.xml"],
-  "archivos_extra": ["SonicDiving", "ssz_cmn", "SonicSsz", "ssh_cmn"],
+  "archivos_extra": ["SonicDiving", "ssz_cmn", "SonicSsz", "ssh_cmn", "euc_cmn", "csc_cmn"],
   "enemigos": ["EnemyEFighter", "EnemyMotora", "EnemyLander", "EnemyEggRobo", "EnemySpinner", "EnemyGunHunter",
                "EnemyEPawnCommon", "EnemyEPawnSSH", "EnemyEPawnPLA", "EnemyTaker", "EnemyEChaser"],
   "bgm_container": "SNG15_BPC",
